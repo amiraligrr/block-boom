@@ -73,10 +73,13 @@ import ir.amiraligrr.blockboom.ui.theme.joyThemeColors
 import ir.amiraligrr.blockboom.ui.theme.DeepSpace
 import ir.amiraligrr.blockboom.ui.theme.NeonCyan
 import ir.amiraligrr.blockboom.ui.theme.NeonGold
+import ir.amiraligrr.blockboom.ui.theme.NeonPink
 
 /** Where the author is, and the one link the settings screen carries. */
 private const val GITHUB_URL = "https://github.com/amiraligrr"
 private const val GITHUB_HANDLE = "amiraligrr"
+private const val INSTAGRAM_URL = "https://instagram.com/amiraligrr"
+private const val INSTAGRAM_HANDLE = "@amiraligrr"
 
 @Composable
 fun SettingsScreen(
@@ -104,6 +107,18 @@ fun SettingsScreen(
             Toast.makeText(
                 context,
                 context.getString(R.string.settings_open_github_browser),
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    val openInstagram: () -> Unit = {
+        try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(INSTAGRAM_URL)))
+        } catch (_: Exception) {
+            Toast.makeText(
+                context,
+                context.getString(R.string.settings_open_instagram_browser),
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -572,6 +587,61 @@ fun SettingsScreen(
                         )
                     }
                 }
+            }
+
+            Spacer(Modifier.height(10.dp))
+
+            // Instagram sits next to GitHub rather than buried in the sheet:
+            // news, updates and behind-the-scenes are what players actually
+            // look for, and the address is visible before the tap.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(c.surface)
+                    .border(1.dp, c.cardBorder, RoundedCornerShape(18.dp))
+                    .clickable { openInstagram() }
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(NeonPink.copy(alpha = 0.14f))
+                        .border(1.dp, NeonPink.copy(alpha = 0.30f), RoundedCornerShape(14.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    AppIconView(
+                        icon = AppIcon.INSTAGRAM,
+                        tint = NeonPink,
+                        size = 24.dp,
+                        strokeWidth = 2.dp
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.settings_instagram_title),
+                        style = MaterialTheme.typography.titleSmall.copy(
+                            color = c.textPrimary,
+                            fontWeight = FontWeight.Black
+                        )
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_instagram_sub).replace(
+                            "@amiraligrr",
+                            INSTAGRAM_HANDLE
+                        ),
+                        style = MaterialTheme.typography.bodySmall.copy(color = c.textMuted)
+                    )
+                }
+                Text(
+                    text = "↗",
+                    color = c.textMuted,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Black
+                )
             }
 
             Spacer(Modifier.height(16.dp))

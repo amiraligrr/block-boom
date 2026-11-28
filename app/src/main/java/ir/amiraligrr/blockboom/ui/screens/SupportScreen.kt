@@ -162,11 +162,10 @@ fun SupportScreen(onBack: () -> Unit) {
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(horizontal = 16.dp),
-                    contentPadding = PaddingValues(bottom = 24.dp),
+                    contentPadding = PaddingValues(top = 14.dp, bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     item {
-                        Spacer(Modifier.height(4.dp))
                         NeonButton(
                             text = stringResource(R.string.support_new_ticket),
                             onClick = { showComposer = true },
@@ -292,7 +291,7 @@ private fun TicketThread(
                         .fillMaxWidth()
                         .padding(horizontal = 14.dp),
                     state = listState,
-                    contentPadding = PaddingValues(vertical = 12.dp),
+                    contentPadding = PaddingValues(top = 18.dp, bottom = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(t.messages, key = { it.id }) { msg ->
@@ -357,7 +356,7 @@ private fun NewTicketComposer(
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(12.dp))
 
             Text(
                 text = stringResource(R.string.support_subject),
@@ -473,7 +472,8 @@ private fun SupportHeader(c: JoyThemeColors, title: String, onBack: () -> Unit) 
     NebulaTopBar(
         title = title,
         subtitle = "گفتگو با پشتیبانی و پاسخ سوال‌های رایج",
-        onBack = onBack
+        onBack = onBack,
+        modifier = Modifier.padding(top = 8.dp)
     )
 }
 

@@ -1541,6 +1541,14 @@ private fun randomBlockShape(): BlockShape {
         runSecondsTotal += dt
         if (hitGrace > 0f) hitGrace = (hitGrace - dt).coerceAtLeast(0f)
 
+        // A boss level's only target is held until the canvas has reported a
+        // real field size. That used to be a flag nothing consumed: level 10
+        // opened with an empty board, no spawn queue and no way to finish.
+        if (motherPendingSpawn && fieldWidth > 0f && fieldHeight > 0f) {
+            motherPendingSpawn = false
+            spawnMother()
+        }
+
         updateCannon(dt)
         updateSpawning(dt)
         updateBalls(dt)

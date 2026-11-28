@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -83,6 +84,9 @@ enum class AppIcon {
 
     /** A gear — settings. */
     GEAR,
+
+    /** A rounded camera square — Instagram. */
+    INSTAGRAM,
 
     /** A right-pointing back chevron — the natural direction in this RTL UI. */
     BACK,
@@ -655,6 +659,27 @@ private fun DrawScope.drawAppIcon(icon: AppIcon, tint: Color, stroke: Float) {
                     moveTo(x(18.5f), y(7f))
                     cubicTo(x(21.5f), y(10f), x(21.5f), y(14f), x(18.5f), y(17f))
                 }, tint, style = strokeStyle
+            )
+        }
+
+        AppIcon.INSTAGRAM -> {
+            drawRoundRect(
+                color = tint,
+                topLeft = Offset(x(3.4f), y(3.4f)),
+                size = Size(x(17.2f), y(17.2f)),
+                cornerRadius = CornerRadius(x(5.2f), x(5.2f)),
+                style = strokeStyle
+            )
+            drawCircle(
+                color = tint,
+                radius = x(4.1f),
+                center = Offset(x(12f), y(12f)),
+                style = strokeStyle
+            )
+            drawCircle(
+                color = tint,
+                radius = x(1.25f),
+                center = Offset(x(17.1f), y(6.9f))
             )
         }
 

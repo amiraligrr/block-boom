@@ -150,3 +150,19 @@
 - Not verified on-device: Infinity run, support thread with a real admin
   reply, News reader via UI (touch injection is blocked by MIUI). Their
   logic is covered by tests.
+
+## 2026-11-28 — boss 10 fix, support spacing, Instagram
+
+- Fixed the empty level 10: `motherPendingSpawn` was set by `startLevel` but
+  never read, so the first boss level opened with no queue and no boss. The
+  update loop now spawns the MOTHER once a real field size exists. Covered by
+  `BossLevelSpawnTest` (one mother, not duplicated; level 9 unchanged).
+- Support screen: header shifted 8dp and list content 14–18dp down so the
+  first row no longer sits against the top bar.
+- Added a vector Instagram glyph and an Instagram card in Settings
+  (`instagram.com/amiraligrr`), alongside the GitHub card.
+- Known behaviour, intentionally unchanged: clearing app data does not wipe
+  server progress; `PlayerSyncManager` max-merges the account back, so a
+  player whose server checkpoint is 10 returns at level 10. A true campaign
+  reset needs a server-side reset action and owner approval.
+- 94/94 tests pass. Release APK rebuilt.

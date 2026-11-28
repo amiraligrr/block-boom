@@ -133,6 +133,9 @@
     <string name="settings_github_title">سازنده</string>
     <string name="settings_github_sub">گیت‌هاب رسمی — پروژه‌ها، گزارش مشکل و حمایت</string>
     <string name="settings_open_github_browser">مرورگر برای باز کردن لینک پیدا نشد</string>
+    <string name="settings_instagram_title">اینستاگرام</string>
+    <string name="settings_instagram_sub">خبرهای بازی و پشت‌صحنه — @amiraligrr</string>
+    <string name="settings_open_instagram_browser">مرورگر برای باز کردن اینستاگرام پیدا نشد</string>
     <string name="lives_out_of">%1$d/%2$d</string>
     <string name="blocks_progress">%1$d / %2$d مانع</string>
 
