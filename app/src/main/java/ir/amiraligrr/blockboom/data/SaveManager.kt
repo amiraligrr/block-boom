@@ -479,6 +479,13 @@ class SaveManager(context: Context) {
         return now - lastDailyRewardClaim >= 24 * 60 * 60 * 1000L || lastDailyRewardClaim == 0L
     }
 
+    /** Milliseconds until the next daily reward; 0 when it is available now. */
+    fun millisUntilNextDailyReward(): Long {
+        if (lastDailyRewardClaim == 0L) return 0L
+        val remaining = lastDailyRewardClaim + 24 * 60 * 60 * 1000L - System.currentTimeMillis()
+        return remaining.coerceAtLeast(0L)
+    }
+
     /**
      * How many rewarded-ad free upgrades have already been claimed today.
      *

@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
@@ -127,7 +128,7 @@ private fun DrawScope.drawGame(engine: GameEngine, skinManager: SkinManager, bac
         for (explosion in engine.explosions) drawExplosion(explosion)
         for (particle in engine.particles) drawParticle(particle)
         for (popup in engine.popups) drawPopupText(popup)
-        drawCannon(engine, skinManager)
+        drawHeroBall(engine, skinManager)
     }
 }
 
@@ -1708,6 +1709,112 @@ private fun DrawScope.drawExplosion(explosion: ir.amiraligrr.blockboom.domain.Ex
             radius = radius * 0.62f,
             center = center,
             style = Stroke(width = dpPx(1.6f), cap = StrokeCap.Round)
+        )
+    }
+}
+
+// ------------------------------------------------------------- hero ball
+
+/**
+ * The player, as one ball on wheels.
+ *
+ * The old screen had two identities fighting for the same spot: a cannon that
+ * was the player and a ball that was the projectile, with the cannon dressed in
+ * the ball's colours to try to make them read as one object. The Deep Overhaul
+ * calls for a single ball-on-wheels character instead — the ball *is* the
+ * player, its skin is the skin the player bought, and the wheels sell the
+ * horizontal movement that used to be a sliding turret.
+ *
+ * The hitbox is untouched; this is the render pass only. `GameEngine` still
+ * calls the launch position `cannon`, because renaming a field threaded through
+ * collision, coaching, scoring and tests would be a second change for no player
+ * benefit.
+ */
+private fun DrawScope.drawHeroBall(engine: GameEngine, skinManager: SkinManager) {
+    val c = engine.cannon
+    val visual = skinManager.getBallVisual()
+    // The render sits a little higher than the hitbox centre so the body does
+    // not swallow the wheels. The hitbox itself is still the engine's cannon,
+    // which is what blocks actually collide with.
+    val r = c.radius * 0.92f
+    val center = Offset(c.centerX, c.baseY - r * 1.18f)
+    val wheelR = r * 0.46f
+    val ground = c.baseY + dpPx(2f)
+    val pulse = 0.5f + 0.5f * sin(c.pulseTime * 4f)
+
+    // Ground contact shadow. Without it the character floats over the horizon.
+    drawOval(
+        color = Color.Black.copy(alpha = 0.22f),
+        topLeft = Offset(c.centerX - r * 1.15f, ground - wheelR * 0.42f),
+        size = Size(r * 2.3f, wheelR * 0.84f)
+    )
+
+    // Halo in the equipped skin's glow, so a premium ball announces itself
+    // before the board is full of effects.
+    drawCircle(
+        color = visual.glow.copy(alpha = 0.12f + 0.06f * pulse),
+        radius = r * (1.55f + 0.08f * pulse),
+        center = center
+    )
+
+    // A low chassis ties the two wheels to the ball. Without it the wheels
+    // read as two beads that happen to sit under a sphere.
+    drawRoundRect(
+        color = Color(0xFF221433),
+        topLeft = Offset(c.centerX - r * 0.92f, center.y + r * 0.42f),
+        size = Size(r * 1.84f, r * 0.62f),
+        cornerRadius = CornerRadius(r * 0.30f, r * 0.30f)
+    )
+    drawRoundRect(
+        color = visual.secondary.copy(alpha = 0.95f),
+        topLeft = Offset(c.centerX - r * 0.76f, center.y + r * 0.48f),
+        size = Size(r * 1.52f, r * 0.18f),
+        cornerRadius = CornerRadius(r * 0.09f, r * 0.09f)
+    )
+
+    // Two wheels, drawn before the body so the body sits over their top edge.
+    // Their spokes turn with horizontal travel, which is the movement the
+    // player actually performs.
+    val wheelSpin = c.x / (wheelR.coerceAtLeast(1f)) * 0.55f
+    for (side in listOf(-1f, 1f)) {
+        val wx = c.centerX + side * r * 0.94f
+        val wy = ground - wheelR
+        drawCircle(color = Color(0xFF1A1026), radius = wheelR, center = Offset(wx, wy))
+        drawCircle(
+            color = visual.secondary.copy(alpha = 0.9f),
+            radius = wheelR,
+            center = Offset(wx, wy),
+            style = Stroke(width = dpPx(2f))
+        )
+        rotate(wheelSpin, Offset(wx, wy)) {
+            repeat(3) { spoke ->
+                val a = spoke * 2.0944f
+                drawLine(
+                    color = visual.lit.copy(alpha = 0.75f),
+                    start = Offset(wx, wy),
+                    end = Offset(wx + cos(a) * wheelR * 0.72f, wy + sin(a) * wheelR * 0.72f),
+                    strokeWidth = dpPx(1.6f),
+                    cap = StrokeCap.Round
+                )
+            }
+        }
+        drawCircle(color = visual.primary, radius = wheelR * 0.24f, center = Offset(wx, wy))
+    }
+
+    // Body: the actual purchased ball skin. Recoil squashes it briefly, which
+    // is this character's "shoot" animation now that there is no barrel.
+    val squash = c.recoil * 0.09f
+    scale(1f + squash, 1f - squash, pivot = center) {
+        drawBallSprite(visual, center, r, c.pulseTime * 2.4f)
+    }
+
+    // A charge ring on the ground under the character, bright while firing.
+    if (c.recoil > 0f) {
+        drawCircle(
+            color = visual.lit.copy(alpha = 0.30f * c.recoil),
+            radius = r * (1.7f + 0.4f * (1f - c.recoil)),
+            center = Offset(c.centerX, ground),
+            style = Stroke(width = dpPx(2.5f))
         )
     }
 }

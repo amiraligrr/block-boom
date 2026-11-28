@@ -88,6 +88,7 @@ import ir.amiraligrr.blockboom.ui.components.JoyIconTile
 import ir.amiraligrr.blockboom.ui.components.JoyShape
 import ir.amiraligrr.blockboom.ui.components.JoyTrack
 import ir.amiraligrr.blockboom.ui.components.NeonButton
+import ir.amiraligrr.blockboom.ui.dialogs.formatCountdown
 import ir.amiraligrr.blockboom.ui.components.NebulaAvatar
 import ir.amiraligrr.blockboom.ui.components.NebulaBottomSheet
 import ir.amiraligrr.blockboom.ui.components.NebulaDockItem
@@ -1950,7 +1951,9 @@ fun ActionButtonRow(
 fun DailyRewardDialog(
     streak: Int,
     onClaim: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    available: Boolean = true,
+    nextRewardInMs: Long = 0L
 ) {
     val c = joyThemeColors()
 
@@ -1991,7 +1994,11 @@ fun DailyRewardDialog(
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = stringResource(R.string.daily_reward_desc),
+                    text = if (available) {
+                        stringResource(R.string.daily_reward_desc)
+                    } else {
+                        "جایزه امروز را گرفته‌ای. جایزه بعدی تا ${formatCountdown(nextRewardInMs)} دیگر."
+                    },
                     style = MaterialTheme.typography.bodyMedium.copy(color = c.textMuted),
                     textAlign = TextAlign.Center
                 )
@@ -2064,12 +2071,12 @@ fun DailyRewardDialog(
                 }
                 Spacer(Modifier.height(18.dp))
                 ir.amiraligrr.blockboom.ui.components.NeonButton(
-                    text = stringResource(R.string.claim_now) + "  ✨",
-                    onClick = onClaim,
+                    text = if (available) stringResource(R.string.claim_now) + "  ✨" else "باشه",
+                    onClick = if (available) onClaim else onDismiss,
                     modifier = Modifier.fillMaxWidth(),
-                    containerColor = NeonGold,
-                    borderColor = Color.White,
-                    contentColor = Color(0xFF3D2A00),
+                    containerColor = if (available) NeonGold else c.surfaceSoft,
+                    borderColor = if (available) Color.White else c.cardBorder,
+                    contentColor = if (available) Color(0xFF3D2A00) else c.textPrimary,
                     size = ButtonSize.Medium
                 )
                 // "2x by watching" on the daily reward.
@@ -2081,7 +2088,7 @@ fun DailyRewardDialog(
                 // per day is worth more than any amount of extra banner
                 // impressions — and unlike forcing a banner it doesn't push
                 // anyone away.
-                if (!doubledByAd) {
+                if (available && !doubledByAd) {
                     Spacer(Modifier.height(10.dp))
                     ir.amiraligrr.blockboom.ui.components.NeonButton(
                         text = "🎬  با تماشای تبلیغ، دو برابر بگیر",

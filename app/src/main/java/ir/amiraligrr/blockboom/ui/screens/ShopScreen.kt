@@ -862,24 +862,6 @@ private fun SkinsTab(skinManager: SkinManager, onFeedback: (String) -> Unit) {
         Spacer(Modifier.height(22.dp))
 
         SkinSection(
-            title = stringResource(R.string.skins_cannons),
-            skins = skinManager.getSkinsByType(SkinType.CANNON),
-            selectedId = skinManager.selectedCannonSkin,
-            isOwned = { skinManager.isCannonOwned(it) },
-            onSelect = { skinManager.selectCannon(it) },
-            onPurchase = { id ->
-                when (skinManager.purchaseCannon(id)) {
-                    is SkinManager.PurchaseResult.Success -> onFeedback("✅ خرید موفق!")
-                    is SkinManager.PurchaseResult.NotEnoughCoins -> onFeedback("💰 سکه کم داری!")
-                    is SkinManager.PurchaseResult.PremiumRequired -> onFeedback("★ نیاز به پریمیوم داری!")
-                    else -> onFeedback("❌ خطا")
-                }
-            }
-        )
-
-        Spacer(Modifier.height(22.dp))
-
-        SkinSection(
             title = stringResource(R.string.skins_backgrounds),
             skins = skinManager.getSkinsByType(SkinType.BACKGROUND),
             selectedId = skinManager.selectedBackgroundSkin,

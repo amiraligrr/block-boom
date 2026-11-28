@@ -174,3 +174,24 @@
   empty board. The hook is not present in the shipped APK; release QA routes
   remain debug-only. Screenshots: `device-support-final.png`,
   `device-level10-boss.png`, `device-home-final.png`.
+
+## 2026-11-28 — daily gift fix + one-ball hero pass
+
+- Daily gift card was genuinely unwired after the day's claim: it called an
+  empty `onDailyReward` callback instead of opening anything. The card now
+  always opens the daily dialog. If the reward is already claimed the dialog
+  explains that, shows the countdown to the next one, and disables the claim;
+  the countdown comes from `SaveManager.millisUntilNextDailyReward()`.
+  `HomeV2SmokeTest` covers the after-claim path.
+- First gameplay-identity pass: the separate cannon is gone from the play
+  field. The player is now one ball-on-wheels drawn with the equipped ball
+  skin (`drawHeroBall`), with a chassis, spinning wheels, ground shadow,
+  recoil squash and skin-tinted glow. Cannon skins are removed from the shop;
+  only ball skins and backgrounds remain on sale.
+- The engine still uses the `cannon` field name for the movement/launch
+  position; renaming it would touch collision, coaching, scoring and tests
+  without changing the player's experience.
+- 95/95 tests pass. Release APK rebuilt.
+- Still queued for the next gameplay slice: active tap ability (shockwave),
+  manual aiming/charge, and replacing the remaining cannon terminology in
+  internal coaching copy.

@@ -5,6 +5,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import androidx.compose.ui.unit.LayoutDirection
 import ir.amiraligrr.blockboom.data.LivesManager
@@ -30,9 +31,9 @@ class HomeV2SmokeTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private fun render(dark: Boolean) {
+    private fun render(dark: Boolean, existingSave: SaveManager? = null) {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-        val save = SaveManager(context)
+        val save = existingSave ?: SaveManager(context)
         val lives = LivesManager(save)
         compose.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -77,6 +78,20 @@ class HomeV2SmokeTest {
         FileOutputStream(File(dir, "$name.png")).use {
             bmp.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
+    }
+
+    @Test
+    fun dailyGiftCardOpensTheStatusDialogAfterClaiming() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val claimed = SaveManager(context).apply {
+            lastDailyRewardClaim = System.currentTimeMillis()
+        }
+        render(dark = false, existingSave = claimed)
+
+        compose.onNodeWithText("هدیه روزانه").performClick()
+        compose.waitForIdle()
+
+        compose.onNodeWithText("جایزه امروز را گرفته‌ای", substring = true).assertExists()
     }
 
     @Test

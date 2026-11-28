@@ -174,12 +174,17 @@ fun HomeV2(
     }
 
     if (showDaily) {
+        val rewardAvailable = saveManager.isDailyRewardAvailable()
         DailyRewardDialog(
             streak = saveManager.dailyStreak,
+            available = rewardAvailable,
+            nextRewardInMs = saveManager.millisUntilNextDailyReward(),
             onClaim = {
-                dailyClaimed = saveManager.claimDailyReward()
+                if (rewardAvailable) {
+                    dailyClaimed = saveManager.claimDailyReward()
+                    onDailyReward()
+                }
                 showDaily = false
-                onDailyReward()
             },
             onDismiss = { showDaily = false }
         )
@@ -248,9 +253,7 @@ fun HomeV2(
                     EventRow(
                         dailyAvailable = saveManager.isDailyRewardAvailable(),
                         streak = saveManager.dailyStreak,
-                        onDaily = {
-                            if (saveManager.isDailyRewardAvailable()) showDaily = true else onDailyReward()
-                        },
+                        onDaily = { showDaily = true },
                         onAchievements = onAchievements
                     )
                     LogoBlock()
@@ -602,7 +605,7 @@ private fun EventRow(
         EventCard(
             icon = AppIcon.GIFT,
             title = "هدیه روزانه",
-            subtitle = if (dailyAvailable) "آماده دریافت!" else "زنجیره: $streak روز",
+            subtitle = if (dailyAvailable) "آماده دریافت!" else "گرفته شد • زنجیره $streak روز",
             accent = if (dailyAvailable) GoldTop else c.textSecondary,
             modifier = Modifier.weight(1f),
             onClick = onDaily
