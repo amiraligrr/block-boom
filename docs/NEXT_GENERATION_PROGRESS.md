@@ -166,3 +166,11 @@
   player whose server checkpoint is 10 returns at level 10. A true campaign
   reset needs a server-side reset action and owner approval.
 - 94/94 tests pass. Release APK rebuilt.
+- On-device verification (2026-11-28, Xiaomi 21061110AG): the final release
+  was installed and Home rendered with the live banner. Using a temporary,
+  local-only route hook (reverted before the release build) the support screen
+  and level 10 were opened: the header/list spacing is clear of the top bar,
+  and level 10 shows "مرحله ۱۰" with the MOTHER and progress ۰/۱ instead of an
+  empty board. The hook is not present in the shipped APK; release QA routes
+  remain debug-only. Screenshots: `device-support-final.png`,
+  `device-level10-boss.png`, `device-home-final.png`.
