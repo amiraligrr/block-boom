@@ -853,6 +853,21 @@ class GameEngine(
     private fun levelElapsedMs(): Int =
         ((gameElapsed - levelStartedElapsed) * 1000f).toInt().coerceAtLeast(0)
     private var fireCooldown = 0f
+
+    /**
+     * The one active ability: a close-range shockwave on a fixed cooldown.
+     *
+     * Auto-fire already handles the board; this gives the player a decision to
+     * make when the bottom starts filling up, instead of only sliding left and
+     * right. It is deliberately defensive — it damages and lifts the blocks
+     * nearest the hero, not the whole field — so it answers a mistake rather
+     * than skipping a level.
+     */
+    var shockwaveCooldown by mutableFloatStateOf(0f)
+        private set
+    var shockwaveFlash by mutableFloatStateOf(0f)
+        private set
+
     private var blocksToSpawn = 0
     private var nextSpawnIn = 0.8f
     private var spawnInterval = 1f
@@ -1043,6 +1058,8 @@ class GameEngine(
         coinsInLevel = 0
         gameElapsed = 0f
         fireCooldown = 0f
+        shockwaveCooldown = 0f
+        shockwaveFlash = 0f
         coinsSinceSave = 0L
         refreshCannonStats()
 
@@ -1135,6 +1152,53 @@ class GameEngine(
         levelStartedAtMs = System.currentTimeMillis()
         levelStartedElapsed = gameElapsed
         onGameStart?.invoke()
+    }
+
+    /**
+     * Fires the defensive shockwave. Returns false when it is cooling down or
+     * there is nothing close enough to hit, so the HUD can keep the button in
+     * its ready state rather than consuming a cooldown for nothing.
+     */
+    fun triggerShockwave(): Boolean {
+        if (status != GameStatus.Playing || shockwaveCooldown > 0f) return false
+        val radius = minOf(fieldWidth * 0.52f, dp(300f))
+        if (radius <= 0f) return false
+
+        val targets = blocks.filter { block ->
+            val dx = block.centerX - cannon.centerX
+            val dy = block.centerY - cannon.centerY
+            dx * dx + dy * dy <= radius * radius
+        }
+        if (targets.isEmpty()) return false
+
+        shockwaveCooldown = SHOCKWAVE_COOLDOWN
+        shockwaveFlash = 1f
+        val damage = (cannon.damage * 2).coerceAtLeast(4)
+        for (block in targets) {
+            if (!blocks.contains(block)) continue
+            block.hp -= damage
+            block.applyHit()
+            spawnHitParticlesAt(block.centerX, block.centerY)
+            // Lift the close blocks away from the hero, not sideways into a
+            // corner. This is the breathing room the ability is for.
+            block.vy = -dp(250f)
+            block.vx += if (block.centerX < cannon.centerX) -dp(70f) else dp(70f)
+            if (block.hp <= 0) {
+                val comboCount = combo.onBlockDestroyed(gameElapsed)
+                destroyBlock(block, comboCount = comboCount)
+            }
+        }
+        shake = max(shake, 0.9f)
+        onSound?.invoke(SoundEvent.COMBO)
+        pushPopup {
+            x = cannon.centerX
+            y = cannon.centerY - dp(90f)
+            text = "موج ضربه!"
+            color = NeonCyan
+            life = 0.8f
+            big = true
+        }
+        return true
     }
 
     fun startNextLevel() {
@@ -1420,6 +1484,9 @@ class GameEngine(
     companion object {
         const val BOSS_EVERY_N_LEVELS = 10
 
+        /** Seconds between shockwaves. */
+        const val SHOCKWAVE_COOLDOWN = 9f
+
         /**
          * Record-mode scores are deliberately a tenth of the old raw values.
          *
@@ -1540,6 +1607,12 @@ private fun randomBlockShape(): BlockShape {
         gameElapsed += dt
         runSecondsTotal += dt
         if (hitGrace > 0f) hitGrace = (hitGrace - dt).coerceAtLeast(0f)
+        if (shockwaveCooldown > 0f) {
+            shockwaveCooldown = (shockwaveCooldown - dt).coerceAtLeast(0f)
+        }
+        if (shockwaveFlash > 0f) {
+            shockwaveFlash = (shockwaveFlash - dt * 1.8f).coerceAtLeast(0f)
+        }
 
         // A boss level's only target is held until the canvas has reported a
         // real field size. That used to be a flag nothing consumed: level 10

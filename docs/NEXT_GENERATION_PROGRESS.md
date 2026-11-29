@@ -195,3 +195,17 @@
 - Still queued for the next gameplay slice: active tap ability (shockwave),
   manual aiming/charge, and replacing the remaining cannon terminology in
   internal coaching copy.
+
+## 2026-11-29 — active shockwave and one-ball HUD
+
+- Added the first active ability: **ضربه** (shockwave). A compact gold pill
+  under pause becomes a countdown while cooling down; tapping it damages and
+  lifts only the blocks close to the hero, so it is a rescue, not a level skip.
+- Engine owns the 9s cooldown, range, damage and lift; the canvas draws an
+  expanding ring from the hero, and the button reads the same cooldown state,
+  so a ready-looking button can never be inert.
+- No target in range does not burn the cooldown; pausing does not either.
+- Tests: damage + lift, no-target, paused, and cooldown rejection. Full suite
+  98/98 PASS. Release APK rebuilt.
+- Next gameplay slice: manual aim/charge and a boss/wave pass; the automatic
+  fire and the engine's internal `cannon` name are still present.

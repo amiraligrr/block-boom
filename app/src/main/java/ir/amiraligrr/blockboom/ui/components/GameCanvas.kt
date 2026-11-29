@@ -1757,6 +1757,19 @@ private fun DrawScope.drawHeroBall(engine: GameEngine, skinManager: SkinManager)
         center = center
     )
 
+    // Shockwave: an expanding ring from the hero. The engine owns the timing;
+    // this is only the visual, so it cannot drift from the damage radius.
+    if (engine.shockwaveFlash > 0f) {
+        val progress = 1f - engine.shockwaveFlash
+        val maxRadius = minOf(engine.fieldWidth * 0.52f, dpPx(300f))
+        drawCircle(
+            color = visual.lit.copy(alpha = 0.55f * engine.shockwaveFlash),
+            radius = maxRadius * progress.coerceIn(0f, 1f),
+            center = center,
+            style = Stroke(width = dpPx(3f))
+        )
+    }
+
     // A low chassis ties the two wheels to the ball. Without it the wheels
     // read as two beads that happen to sit under a sphere.
     drawRoundRect(

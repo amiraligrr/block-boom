@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -464,6 +465,15 @@ fun GameScreen(
                     strokeWidth = 2.dp
                 )
             }
+
+            // Active ability. The game is auto-fire, so this is the one
+            // decision the player can make when the bottom starts filling up.
+            ShockwaveButton(
+                engine = engine,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 58.dp, end = 10.dp)
+            )
 
             // The coach, centred over the play field.
             //
@@ -1142,6 +1152,52 @@ private fun LevelCompleteOverlay(
                     // between runs.
                 }
             }
+        }
+    }
+}
+
+/**
+ * The shockwave button: ready state, countdown, and tap target.
+ *
+ * Kept as a small pill rather than a full neon button so it does not compete
+ * with the board. The countdown is the same state the engine enforces, so the
+ * player can never tap a ready-looking button that does nothing.
+ */
+@Composable
+private fun ShockwaveButton(
+    engine: ir.amiraligrr.blockboom.domain.GameEngine,
+    modifier: Modifier = Modifier
+) {
+    val cooldown = engine.shockwaveCooldown
+    val ready = cooldown <= 0f
+    Box(
+        modifier = modifier
+            .height(40.dp)
+            .clip(RoundedCornerShape(50))
+            .background(if (ready) NeonGold else Color.Black.copy(alpha = 0.38f))
+            .border(
+                1.dp,
+                if (ready) Color.White.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.20f),
+                RoundedCornerShape(50)
+            )
+            .clickable(enabled = ready) { engine.triggerShockwave() }
+            .padding(horizontal = 12.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            AppIconView(
+                icon = AppIcon.BOLT,
+                tint = if (ready) Color(0xFF3D2A00) else Color.White,
+                size = 18.dp,
+                strokeWidth = 2.1.dp
+            )
+            Spacer(Modifier.width(5.dp))
+            Text(
+                text = if (ready) "ضربه" else "${kotlin.math.ceil(cooldown).toInt()}",
+                color = if (ready) Color(0xFF3D2A00) else Color.White,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Black
+            )
         }
     }
 }
