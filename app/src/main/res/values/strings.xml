@@ -70,7 +70,7 @@
     <string name="coach_step_move_title">توپت رو بکش</string>
     <string name="coach_step_move_body">انگشتت رو روی صفحه بکش. توپ پایین دنبال انگشتت میاد — لازم نیست رها کنی.</string>
     <string name="coach_step_shoot_title">خودش شلیک می‌کنه</string>
-    <string name="coach_step_shoot_body">نیازی به نشونه‌گیری نیست. تو فقط جای توپ رو عوض کن، بقیه‌اش با خودشه.</string>
+    <string name="coach_step_shoot_body">خودش شلیک می‌کنه؛ برای شلیک قدرتی انگشتت رو به بالا بکش و رها کن.</string>
     <string name="coach_step_break_title">حالا بلاک‌ها رو بشکن</string>
     <string name="coach_step_break_body">هر چه عدد بزرگ‌تر باشه، ضرب بیشتری می‌خواد. توپ رو زیر اون بلاک ببر.</string>
     <string name="coach_step_danger_title">مواظب باش، می‌میری!</string>

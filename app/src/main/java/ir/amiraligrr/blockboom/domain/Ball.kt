@@ -47,6 +47,9 @@ class Ball {
      */
     var isSpectral: Boolean = false
 
+    /** A manually aimed power shot. Drawn with its own halo. */
+    var isCharged: Boolean = false
+
     val currentRadius: Float get() = radius * scale
 
     private val trailX = FloatArray(TRAIL_SIZE)

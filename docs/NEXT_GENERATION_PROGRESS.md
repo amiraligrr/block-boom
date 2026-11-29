@@ -209,3 +209,17 @@
   98/98 PASS. Release APK rebuilt.
 - Next gameplay slice: manual aim/charge and a boss/wave pass; the automatic
   fire and the engine's internal `cannon` name are still present.
+
+## 2026-11-29 — manual power shot + rolling wheels
+
+- Upward drag on the play field now enters aim mode: auto-fire pauses, a
+  trajectory line follows the finger, and releasing fires one charged ball
+  (4× damage, +2 pierce, larger and with its own halo). Pausing or cancelling
+  the gesture clears the aim; a downward/level aim does nothing.
+- Wheels now roll from actual horizontal distance (`Cannon.wheelSpin`) rather
+  than from absolute x, so a resize/teleport cannot jump them. Five spokes,
+  rim treads and a bright marker replace the old 3-spoke wheel, whose 120°
+  symmetry made rotation invisible.
+- Coach copy now teaches the upward-drag power shot.
+- Tests cover aim/no-auto-fire, release, downward rejection, pause cancellation
+  and wheel roll direction. 103/103 PASS. Release APK rebuilt.

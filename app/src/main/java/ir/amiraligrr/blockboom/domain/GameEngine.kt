@@ -405,7 +405,10 @@ class GameEngine(
 
     /** Called when app goes to background - auto-pause without heart loss. */
     fun pauseIfPlaying() {
-        if (status == GameStatus.Playing) status = GameStatus.Paused
+        if (status == GameStatus.Playing) {
+            aimActive = false
+            status = GameStatus.Paused
+        }
     }
 
     var score by mutableIntStateOf(0)
@@ -868,6 +871,14 @@ class GameEngine(
     var shockwaveFlash by mutableFloatStateOf(0f)
         private set
 
+    /** True while the player is dragging upward to aim a power shot. */
+    var aimActive by mutableStateOf(false)
+        private set
+    var aimX by mutableFloatStateOf(0f)
+        private set
+    var aimY by mutableFloatStateOf(0f)
+        private set
+
     private var blocksToSpawn = 0
     private var nextSpawnIn = 0.8f
     private var spawnInterval = 1f
@@ -1060,6 +1071,7 @@ class GameEngine(
         fireCooldown = 0f
         shockwaveCooldown = 0f
         shockwaveFlash = 0f
+        aimActive = false
         coinsSinceSave = 0L
         refreshCannonStats()
 
@@ -1152,6 +1164,63 @@ class GameEngine(
         levelStartedAtMs = System.currentTimeMillis()
         levelStartedElapsed = gameElapsed
         onGameStart?.invoke()
+    }
+
+    /** Starts a manual aim; called when an upward drag passes the threshold. */
+    fun beginAim(): Boolean {
+        if (status != GameStatus.Playing) return false
+        aimActive = true
+        aimX = cannon.centerX
+        aimY = cannon.centerY - dp(180f)
+        return true
+    }
+
+    fun updateAim(x: Float, y: Float) {
+        if (!aimActive) return
+        aimX = x.coerceIn(0f, fieldWidth)
+        aimY = y.coerceIn(0f, fieldHeight)
+    }
+
+    fun cancelAim() {
+        aimActive = false
+    }
+
+    /**
+     * Releases the aimed shot. Returns false when there is no valid upward
+     * direction, so the gesture can fizzle without spending anything.
+     */
+    fun fireChargedShot(): Boolean {
+        if (!aimActive || status != GameStatus.Playing) {
+            aimActive = false
+            return false
+        }
+        val dx = aimX - cannon.centerX
+        val dy = aimY - cannon.centerY
+        if (dy > -dp(40f)) {
+            aimActive = false
+            return false
+        }
+        val length = kotlin.math.sqrt(dx * dx + dy * dy).coerceAtLeast(1f)
+        val speed = cannon.bulletSpeed * 1.35f
+        val ball = Ball()
+        ball.x = cannon.centerX
+        ball.y = cannon.centerY - cannon.radius
+        ball.vx = dx / length * speed
+        ball.vy = dy / length * speed
+        ball.radius = dp(9f)
+        ball.damage = (cannon.damage * 4).coerceAtLeast(4)
+        ball.pierce = cannon.pierce + 2
+        ball.isCharged = true
+        ball.isFlaming = hasPowerUp(PowerUpType.RAPID_FIRE)
+        ball.isSpectral = hasPowerUp(PowerUpType.GHOST)
+        balls += ball
+        cannon.recoil = 1f
+        shotsFired++
+        runShotsFired++
+        Telemetry.addShots(1)
+        onSound?.invoke(SoundEvent.FIRE)
+        aimActive = false
+        return true
     }
 
     /**
@@ -1653,11 +1722,17 @@ private fun randomBlockShape(): BlockShape {
 
         // Smoother interpolation for more responsive feel
         val t = 1f - exp(-18f * dt)
+        val previousX = c.x
         c.x += (c.targetX - c.x) * t
         c.x = c.x.coerceIn(c.radius, fieldWidth - c.radius)
+        // Wheels roll with distance travelled, not with the absolute x. A
+        // teleport (resize, level start) therefore cannot spin them.
+        c.wheelSpin += (c.x - previousX) / (c.radius * 0.42f)
 
         fireCooldown -= dt
-        if (fireCooldown <= 0f) {
+        // Aiming replaces the auto-fire volley for as long as the finger is
+        // down. Releasing fires one aimed power ball instead of a stream.
+        if (!aimActive && fireCooldown <= 0f) {
             fire()
             fireCooldown = 1f / shotsPerSecond()
         }
@@ -3973,7 +4048,10 @@ private fun spawnPowerUpDrop(bonus: BonusBlock) {
 
     fun togglePause() {
         status = when (status) {
-            GameStatus.Playing -> GameStatus.Paused
+            GameStatus.Playing -> {
+                aimActive = false
+                GameStatus.Paused
+            }
             GameStatus.Paused -> GameStatus.Playing
             else -> status
         }

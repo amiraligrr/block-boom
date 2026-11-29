@@ -33,6 +33,15 @@ class Cannon {
     /** Breathing-glow phase accumulator. */
     var pulseTime: Float = 0f
 
+    /**
+     * Accumulated wheel rotation, in radians.
+     *
+     * Driven by actual horizontal travel rather than by absolute x: the hero
+     * can be teleported by a resize or a new level, and reading x directly made
+     * the wheels jump to a new angle instead of rolling there.
+     */
+    var wheelSpin: Float = 0f
+
     /** 1 right after a shot, decays to 0. Used for the muzzle flash. */
     var recoil: Float = 0f
 

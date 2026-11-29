@@ -87,8 +87,34 @@ fun GameField(
                 engine.setFieldSize(size.width.toFloat(), size.height.toFloat(), density)
             }
             .pointerInput(engine) {
+                // Horizontal drag moves the hero. An upward drag (past 70dp)
+                // switches to aim mode: the auto-fire pauses, a line follows
+                // the finger, and releasing fires one power shot. The threshold
+                // keeps a normal dodge from accidentally becoming a shot.
+                var startY = 0f
+                var aiming = false
                 detectDragGestures(
-                    onDrag = { change, _ -> engine.moveCannonTo(change.position.x) }
+                    onDragStart = { startY = it.y; aiming = false },
+                    onDrag = { change, _ ->
+                        val upward = startY - change.position.y
+                        if (!aiming && upward > 70.dp.toPx()) {
+                            aiming = engine.beginAim()
+                        }
+                        if (aiming) {
+                            engine.updateAim(change.position.x, change.position.y)
+                        } else {
+                            engine.moveCannonTo(change.position.x)
+                        }
+                    },
+                    onDragEnd = {
+                        if (aiming) engine.fireChargedShot()
+                        engine.cancelAim()
+                        aiming = false
+                    },
+                    onDragCancel = {
+                        engine.cancelAim()
+                        aiming = false
+                    }
                 )
             }
     ) {
@@ -128,6 +154,7 @@ private fun DrawScope.drawGame(engine: GameEngine, skinManager: SkinManager, bac
         for (explosion in engine.explosions) drawExplosion(explosion)
         for (particle in engine.particles) drawParticle(particle)
         for (popup in engine.popups) drawPopupText(popup)
+        drawAimGuide(engine, skinManager)
         drawHeroBall(engine, skinManager)
     }
 }
@@ -1459,6 +1486,20 @@ private fun DrawScope.drawBall(ball: Ball, skinManager: SkinManager) {
  * ball rather than as a sticker on top of it.
  */
 private fun DrawScope.drawBallAura(ball: Ball, center: Offset, r: Float) {
+    if (ball.isCharged) {
+        val pulse = 0.72f + 0.28f * sin(ball.age * 16f)
+        drawCircle(
+            color = Color(0xFFFFD166).copy(alpha = 0.34f * pulse),
+            radius = r * 2.5f,
+            center = center
+        )
+        drawCircle(
+            color = Color.White.copy(alpha = 0.55f * pulse),
+            radius = r * 1.4f,
+            center = center,
+            style = Stroke(width = r * 0.26f)
+        )
+    }
     if (ball.isFlaming) {
         val pulse = 0.72f + 0.28f * sin(ball.age * 14f)
         drawCircle(
@@ -1713,6 +1754,44 @@ private fun DrawScope.drawExplosion(explosion: ir.amiraligrr.blockboom.domain.Ex
     }
 }
 
+/**
+ * The manual-aim guide: a bright line from the hero to the finger and a ring at
+ * the target point. Drawn under the hero so the character stays readable.
+ */
+private fun DrawScope.drawAimGuide(engine: GameEngine, skinManager: SkinManager) {
+    if (!engine.aimActive) return
+    val visual = skinManager.getBallVisual()
+    val from = Offset(engine.cannon.centerX, engine.cannon.centerY - engine.cannon.radius * 1.1f)
+    val to = Offset(engine.aimX, engine.aimY)
+    drawLine(
+        color = visual.lit.copy(alpha = 0.42f),
+        start = from,
+        end = to,
+        strokeWidth = dpPx(3f),
+        cap = StrokeCap.Round
+    )
+    // A few dots along the line read as a trajectory without hiding blocks.
+    for (i in 2..6) {
+        val t = i / 8f
+        drawCircle(
+            color = visual.lit.copy(alpha = 0.28f),
+            radius = dpPx(2.4f),
+            center = Offset(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t)
+        )
+    }
+    drawCircle(
+        color = visual.glow.copy(alpha = 0.20f),
+        radius = dpPx(26f),
+        center = to
+    )
+    drawCircle(
+        color = visual.lit.copy(alpha = 0.72f),
+        radius = dpPx(14f),
+        center = to,
+        style = Stroke(width = dpPx(2.2f))
+    )
+}
+
 // ------------------------------------------------------------- hero ball
 
 /**
@@ -1788,7 +1867,7 @@ private fun DrawScope.drawHeroBall(engine: GameEngine, skinManager: SkinManager)
     // Two wheels, drawn before the body so the body sits over their top edge.
     // Their spokes turn with horizontal travel, which is the movement the
     // player actually performs.
-    val wheelSpin = c.x / (wheelR.coerceAtLeast(1f)) * 0.55f
+    val wheelSpin = c.wheelSpin
     for (side in listOf(-1f, 1f)) {
         val wx = c.centerX + side * r * 0.94f
         val wy = ground - wheelR
@@ -1800,13 +1879,33 @@ private fun DrawScope.drawHeroBall(engine: GameEngine, skinManager: SkinManager)
             style = Stroke(width = dpPx(2f))
         )
         rotate(wheelSpin, Offset(wx, wy)) {
-            repeat(3) { spoke ->
-                val a = spoke * 2.0944f
+            // Five spokes plus a bright rim marker. Three spokes are 120°
+            // symmetric, so a third of a turn looked identical to no turn at
+            // all — the wheel was spinning but read as static.
+            repeat(5) { spoke ->
+                val a = spoke * 1.25664f
                 drawLine(
-                    color = visual.lit.copy(alpha = 0.75f),
+                    color = visual.lit.copy(alpha = 0.78f),
                     start = Offset(wx, wy),
-                    end = Offset(wx + cos(a) * wheelR * 0.72f, wy + sin(a) * wheelR * 0.72f),
-                    strokeWidth = dpPx(1.6f),
+                    end = Offset(wx + cos(a) * wheelR * 0.74f, wy + sin(a) * wheelR * 0.74f),
+                    strokeWidth = dpPx(1.5f),
+                    cap = StrokeCap.Round
+                )
+            }
+            drawCircle(
+                color = visual.glow,
+                radius = wheelR * 0.17f,
+                center = Offset(wx + wheelR * 0.60f, wy)
+            )
+            // Tread ticks on the rim make the rotation readable even when the
+            // hub is partly hidden behind the body.
+            repeat(8) { tread ->
+                val a = tread * 0.7854f
+                drawLine(
+                    color = Color.White.copy(alpha = 0.22f),
+                    start = Offset(wx + cos(a) * wheelR * 0.80f, wy + sin(a) * wheelR * 0.80f),
+                    end = Offset(wx + cos(a) * wheelR * 0.96f, wy + sin(a) * wheelR * 0.96f),
+                    strokeWidth = dpPx(1.2f),
                     cap = StrokeCap.Round
                 )
             }
