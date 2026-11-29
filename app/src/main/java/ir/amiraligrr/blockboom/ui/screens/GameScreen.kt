@@ -961,11 +961,42 @@ private fun RecordWaveOverlay(
                 color = c.amber,
                 fontWeight = FontWeight.Black
             )
-            if (engine.lastMilestoneReward > 0 || engine.lastPerfectBonus > 0) {
+            if (engine.lastMilestoneReward > 0 || engine.lastPerfectBonus > 0 ||
+                engine.lastBossReward > 0) {
                 Spacer(Modifier.height(3.dp))
                 Text(
                     text = buildString {
-                        if (engine.lastMilestoneReward > 0) {
+                        if (engine.lastBossReward > 0) {
+                        Row(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(NeonPink.copy(alpha = 0.18f))
+                                .border(1.dp, NeonPink.copy(alpha = 0.55f), RoundedCornerShape(14.dp))
+                                .padding(horizontal = 14.dp, vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            AppIconView(
+                                icon = AppIcon.CROWN,
+                                tint = NeonGold,
+                                size = 18.dp,
+                                strokeWidth = 2.dp
+                            )
+                            Text(
+                                text = "جایزهٔ باس",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = OffWhite,
+                                fontWeight = FontWeight.Black
+                            )
+                            Text(
+                                text = "+${formatNumber(engine.lastBossReward.toLong())}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = NeonGold,
+                                fontWeight = FontWeight.Black
+                            )
+                        }
+                    }
+                    if (engine.lastMilestoneReward > 0) {
                             append("🎁 +${formatNumber(engine.lastMilestoneReward.toLong())}")
                         }
                         if (engine.lastPerfectBonus > 0) {

@@ -248,3 +248,13 @@
 - Wave pacing is tested: normal stage splits, boss is one wave, level 31 is
   three waves, and clearing group 1 actually starts group 2 while the run is
   still Playing. 108/108 tests pass. Release APK rebuilt.
+
+## 2026-11-29 — boss completion reward
+
+- Clearing a boss level in Stage now pays a completion bonus
+  (`150 + level × 15` coins) on top of the chest and the coins dropped during
+  the fight. Record mode does not pay it: its bosses are part of the endless
+  score, not campaign progress.
+- The level-complete card shows a dedicated "جایزهٔ باس" chip with the crown
+  vector and the amount.
+- The reward curve has a unit test; 109/109 tests pass. Release APK rebuilt.

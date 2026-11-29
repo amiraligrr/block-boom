@@ -488,6 +488,10 @@ class GameEngine(
     var lastPerfectBonus by mutableIntStateOf(0)
         private set
 
+    /** Coins paid for clearing a boss level in Stage mode, or 0. */
+    var lastBossReward by mutableIntStateOf(0)
+        private set
+
     var level by mutableIntStateOf(1)
         private set
 
@@ -1110,6 +1114,7 @@ class GameEngine(
         lastMilestoneReward = 0
         lastMilestoneLevel = 0
         lastPerfectBonus = 0
+        lastBossReward = 0
         levelElapsed = 0f
 
         balls.clear()
@@ -1604,6 +1609,9 @@ class GameEngine(
 
         /** MOTHER health fraction at which the enrage phase starts. */
         const val MOTHER_ENRAGE_HP_RATIO = 0.5f
+
+        /** Coins for clearing a boss level. Grows with depth, deliberately. */
+        fun bossClearReward(level: Int): Int = 150 + level.coerceAtLeast(1) * 15
 
         /**
          * Record-mode scores are deliberately a tenth of the old raw values.
@@ -4124,6 +4132,18 @@ private fun spawnPowerUpDrop(bonus: BonusBlock) {
             chest?.let {
                 lastMilestoneLevel = it.level
                 lastMilestoneReward = it.coins.toInt()
+            }
+
+            // Boss levels already pay coins during the fight; this is the
+            // completion bonus for actually finishing one. Stage only: a
+            // record run's bosses are part of the endless score, not a
+            // campaign cheque.
+            if (mode == GameMode.STAGE && level % BOSS_EVERY_N_LEVELS == 0) {
+                val bossReward = bossClearReward(level)
+                if (bossReward > 0) {
+                    saveManager.addCoins(bossReward.toLong())
+                    lastBossReward = bossReward
+                }
             }
 
             // A perfect clear is a second, skill-based finish line. It pays a

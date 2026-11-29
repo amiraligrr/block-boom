@@ -62,6 +62,12 @@ class BossLevelSpawnTest {
     }
 
     @Test
+    fun bossClearRewardGrowsWithDepth() {
+        assertEquals(300, GameEngine.bossClearReward(10))
+        assertTrue(GameEngine.bossClearReward(50) > GameEngine.bossClearReward(10))
+    }
+
+    @Test
     fun ordinaryLevelKeepsItsNormalSpawnPath() {
         val engine = engine()
         engine.startLevel(9)
