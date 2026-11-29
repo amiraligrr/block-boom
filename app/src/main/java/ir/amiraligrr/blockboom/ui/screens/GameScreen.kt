@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -81,6 +82,7 @@ import ir.amiraligrr.blockboom.ui.theme.DeepSpace
 import ir.amiraligrr.blockboom.ui.theme.NeonCyan
 import ir.amiraligrr.blockboom.ui.theme.joyThemeColors
 import ir.amiraligrr.blockboom.ui.theme.NeonGold
+import ir.amiraligrr.blockboom.ui.theme.NeonPink
 import ir.amiraligrr.blockboom.ui.theme.NeonGreen
 import ir.amiraligrr.blockboom.ui.theme.NeonRed
 import ir.amiraligrr.blockboom.ui.theme.OffWhite
@@ -380,12 +382,19 @@ fun GameScreen(
         )
 
         if (!isRecordRun) {
-            LevelProgressBar(
-                destroyed = engine.blocksDestroyed,
-                total = engine.totalBlocksInLevel,
-                level = engine.level,
-                recordMode = false
-            )
+            if (engine.isBossLevel) {
+                BossHealthBar(
+                    fraction = engine.bossHpFraction,
+                    enraged = engine.bossEnraged
+                )
+            } else {
+                LevelProgressBar(
+                    destroyed = engine.blocksDestroyed,
+                    total = engine.totalBlocksInLevel,
+                    level = engine.level,
+                    recordMode = false
+                )
+            }
         }
 
         if (isRecordRun && engine.recordBaseline > 0) {
@@ -1199,5 +1208,66 @@ private fun ShockwaveButton(
                 fontWeight = FontWeight.Black
             )
         }
+    }
+}
+
+/** Boss health bar: replaces the ordinary block counter on MOTHER levels. */
+@Composable
+private fun BossHealthBar(
+    fraction: Float,
+    enraged: Boolean
+) {
+    val c = joyThemeColors()
+    val animated by animateFloatAsState(
+        targetValue = fraction.coerceIn(0f, 1f),
+        animationSpec = tween(220),
+        label = "bossHp"
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 6.dp)
+            .height(26.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = if (enraged) "بلاک مادر • خشم" else "بلاک مادر",
+            color = if (enraged) NeonPink else c.textPrimary,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Black,
+            maxLines = 1
+        )
+        Spacer(Modifier.width(8.dp))
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .height(16.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(c.surfaceSoft)
+                .border(1.dp, c.cardBorder, RoundedCornerShape(10.dp))
+                .padding(2.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(animated)
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(
+                        if (enraged) {
+                            Brush.horizontalGradient(listOf(Color(0xFFFF4D6D), NeonGold))
+                        } else {
+                            Brush.horizontalGradient(listOf(Color(0xFFB388FF), NeonCyan))
+                        }
+                    )
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = "${(animated * 100).toInt()}%",
+            color = if (enraged) NeonPink else c.textSecondary,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1
+        )
     }
 }

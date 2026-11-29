@@ -879,6 +879,17 @@ class GameEngine(
     var aimY by mutableFloatStateOf(0f)
         private set
 
+    /** True while the current level is a MOTHER fight. */
+    val isBossLevel: Boolean get() = levelCfg.isMotherLevel
+
+    /** Remaining MOTHER health, 0 when there is no boss alive. */
+    var bossHpFraction by mutableFloatStateOf(0f)
+        private set
+
+    /** True below the enrage threshold; drives the HUD label and satellite rate. */
+    var bossEnraged by mutableStateOf(false)
+        private set
+
     private var blocksToSpawn = 0
     private var nextSpawnIn = 0.8f
     private var spawnInterval = 1f
@@ -1072,6 +1083,8 @@ class GameEngine(
         shockwaveCooldown = 0f
         shockwaveFlash = 0f
         aimActive = false
+        bossHpFraction = 0f
+        bossEnraged = false
         coinsSinceSave = 0L
         refreshCannonStats()
 
@@ -1556,6 +1569,9 @@ class GameEngine(
         /** Seconds between shockwaves. */
         const val SHOCKWAVE_COOLDOWN = 9f
 
+        /** MOTHER health fraction at which the enrage phase starts. */
+        const val MOTHER_ENRAGE_HP_RATIO = 0.5f
+
         /**
          * Record-mode scores are deliberately a tenth of the old raw values.
          *
@@ -1695,6 +1711,7 @@ private fun randomBlockShape(): BlockShape {
         updateSpawning(dt)
         updateBalls(dt)
         updateBlocks(dt)
+        syncBossHud()
         updateBonuses(dt)
         updateCoins(dt)
         updatePowerUpDrops(dt)
@@ -1713,6 +1730,41 @@ private fun randomBlockShape(): BlockShape {
         if (shake > 0f) shake = (shake - dt * 3.5f).coerceAtLeast(0f)
 
         checkLevelComplete()
+    }
+
+    /**
+     * Mirrors the MOTHER's health into snapshot state for the HUD.
+     *
+     * Called once per frame, but only writes when the fraction actually moved
+     * by a visible amount, so a 60fps fight does not recompose the header 60
+     * times a second. Crossing into enrage is a one-shot event: it announces
+     * itself, shakes the field and changes the satellite rate from then on.
+     */
+    private fun syncBossHud() {
+        val mother = blocks.firstOrNull { it.isMother }
+        if (mother == null) {
+            if (bossHpFraction != 0f) bossHpFraction = 0f
+            if (bossEnraged) bossEnraged = false
+            return
+        }
+        val fraction = (mother.hp.toFloat() / mother.maxHp.toFloat()).coerceIn(0f, 1f)
+        if (abs(fraction - bossHpFraction) > 0.002f) bossHpFraction = fraction
+        val enraged = fraction <= MOTHER_ENRAGE_HP_RATIO
+        if (enraged && !bossEnraged) {
+            bossEnraged = true
+            shake = max(shake, 0.8f)
+            onSound?.invoke(SoundEvent.BOSS_HIT)
+            pushPopup {
+                x = fieldWidth * 0.5f
+                y = fieldHeight * 0.30f
+                text = "خشم باس!"
+                color = NeonPink
+                life = 1.2f
+                big = true
+            }
+        } else if (!enraged && bossEnraged) {
+            bossEnraged = false
+        }
     }
 
     private fun updateCannon(dt: Float) {
@@ -2127,7 +2179,7 @@ private fun fragmentArmour(parentArmourHp: Int): Int =
         pushPopup {
             x = fieldWidth * 0.5f
             y = fieldHeight * 0.34f
-            text = "☠️ باس فایت!"
+            text = "باس فایت!"
             color = NeonPink
             life = 1.8f
             big = true
@@ -2135,7 +2187,7 @@ private fun fragmentArmour(parentArmourHp: Int): Int =
         pushPopup {
             x = fieldWidth * 0.5f
             y = fieldHeight * 0.34f + dp(34f)
-            text = "بلاک مادر — هر بار به کف می‌خورد از بالا بچه می‌فرستد"
+            text = "بلاک مادر وارد شد"
             color = NeonGold
             life = 2.6f
             big = false
@@ -2197,7 +2249,10 @@ private fun fragmentArmour(parentArmourHp: Int): Int =
     private fun spawnSatellites(mother: Block) {
         var alive = 0
         for (b in blocks) if (b.isSatellite) alive++
-        val room = MOTHER_MAX_SATELLITES - alive
+        val enraged = mother.hp <= mother.maxHp * MOTHER_ENRAGE_HP_RATIO
+        val maxSatellites = if (enraged) MOTHER_MAX_SATELLITES + 2 else MOTHER_MAX_SATELLITES
+        val perBounce = if (enraged) MOTHER_SATELLITES_PER_BOUNCE + 1 else MOTHER_SATELLITES_PER_BOUNCE
+        val room = maxSatellites - alive
         if (room <= 0) return
 
         val size = minOf(fieldWidth * 0.13f, dp(38f))
@@ -2205,7 +2260,7 @@ private fun fragmentArmour(parentArmourHp: Int): Int =
         // couple of hits at any depth. A flat number would be trivial on the
         // first boss and a wall on the last.
         val levelBlockHp = generateBlockHP(level).toFloat()
-        repeat(minOf(MOTHER_SATELLITES_PER_BOUNCE, room)) {
+        repeat(minOf(perBounce, room)) {
             val sat = Block()
             sat.maxHp = max(1, (levelBlockHp * MOTHER_SATELLITE_HP).toInt())
             sat.hp = sat.maxHp
@@ -2842,7 +2897,7 @@ private fun updateBlocks(dt: Float) {
             pushPopup {
                 x = fieldWidth * 0.5f
                 y = fieldHeight * 0.55f
-                text = "🛡️ آموزش: بدون آسیب"
+                text = "آموزش: بدون آسیب"
                 color = NeonCyan
                 life = 0.8f
                 big = false
@@ -2855,7 +2910,7 @@ private fun updateBlocks(dt: Float) {
             pushPopup {
                 x = fieldWidth * 0.5f
                 y = fieldHeight * 0.55f
-                text = "👻 رد شد!"
+                text = "رد شد!"
                 color = PowerUpType.GHOST.color
                 life = 0.9f
                 big = true
@@ -2866,7 +2921,7 @@ private fun updateBlocks(dt: Float) {
             pushPopup {
                 x = fieldWidth * 0.5f
                 y = fieldHeight * 0.55f
-                text = "🛡️ سپر مصرف شد"
+                text = "سپر مصرف شد"
                 color = PowerUpType.SHIELD.color
                 life = 0.9f
                 big = true
@@ -2877,7 +2932,7 @@ private fun updateBlocks(dt: Float) {
             pushPopup {
                 x = fieldWidth * 0.5f
                 y = fieldHeight * 0.55f
-                text = "💥 رئیس از کف رد شد!"
+                text = "رئیس از کف رد شد!"
                 color = NeonPink
                 life = 1.1f
                 big = true
@@ -2953,7 +3008,7 @@ private fun updateBlocks(dt: Float) {
             pushPopup {
                 x = fieldWidth * 0.5f
                 y = fieldHeight * 0.55f
-                text = "🛡️ آموزش: بدون آسیب"
+                text = "آموزش: بدون آسیب"
                 color = NeonCyan
                 life = 0.8f
                 big = false
@@ -2983,7 +3038,7 @@ private fun updateBlocks(dt: Float) {
             pushPopup {
                 x = fieldWidth * 0.5f
                 y = fieldHeight * 0.55f
-                text = "🛡️ سپر مصرف شد"
+                text = "سپر مصرف شد"
                 color = PowerUpType.SHIELD.color
                 life = 0.9f
                 big = true

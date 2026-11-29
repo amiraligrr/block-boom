@@ -223,3 +223,17 @@
 - Coach copy now teaches the upward-drag power shot.
 - Tests cover aim/no-auto-fire, release, downward rejection, pause cancellation
   and wheel roll direction. 103/103 PASS. Release APK rebuilt.
+
+## 2026-11-29 — boss HUD and enrage phase
+
+- Boss levels now replace the ordinary block counter with a dedicated MOTHER
+  health bar (name, live percentage, red/gold track). Health is mirrored into
+  snapshot state only when it visibly changes, so the header does not recompose
+  every frame.
+- Below 50% the MOTHER enters the enrage phase: the HUD label changes, the
+  field shakes, a "خشم باس!" announcement fires once, and satellite spawns
+  increase from 1 per bounce / 3 alive to 2 per bounce / 5 alive.
+- Removed the emoji from boss and slam announcements; the copy is now plain
+  text and the boss bar carries the identity.
+- `BossLevelSpawnTest` now also covers full health, half health and the enrage
+  transition. 104/104 tests pass. Release APK rebuilt.

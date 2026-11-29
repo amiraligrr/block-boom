@@ -44,6 +44,24 @@ class BossLevelSpawnTest {
     }
 
     @Test
+    fun bossHudTracksHealthAndEntersEnrageAtHalf() {
+        val engine = engine()
+        engine.startLevel(10)
+        engine.update(1f / 60f)
+
+        assertTrue(engine.isBossLevel)
+        assertEquals(1f, engine.bossHpFraction, 0.01f)
+        assertTrue("the first boss must not start enraged", !engine.bossEnraged)
+
+        val mother = engine.blocks.single { it.isMother }
+        mother.hp = mother.maxHp / 2
+        engine.update(1f / 60f)
+
+        assertEquals(0.5f, engine.bossHpFraction, 0.02f)
+        assertTrue("half health must start the enrage phase", engine.bossEnraged)
+    }
+
+    @Test
     fun ordinaryLevelKeepsItsNormalSpawnPath() {
         val engine = engine()
         engine.startLevel(9)
