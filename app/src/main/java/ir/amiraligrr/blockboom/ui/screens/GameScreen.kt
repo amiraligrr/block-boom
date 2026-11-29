@@ -392,7 +392,9 @@ fun GameScreen(
                     destroyed = engine.blocksDestroyed,
                     total = engine.totalBlocksInLevel,
                     level = engine.level,
-                    recordMode = false
+                    recordMode = false,
+                    wave = engine.waveIndex,
+                    waves = engine.wavesTotal
                 )
             }
         }

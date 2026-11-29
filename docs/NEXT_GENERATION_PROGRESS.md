@@ -237,3 +237,14 @@
   text and the boss bar carries the identity.
 - `BossLevelSpawnTest` now also covers full health, half health and the enrage
   transition. 104/104 tests pass. Release APK rebuilt.
+
+## 2026-11-29 — stage waves
+
+- Normal stages are now delivered in 2–3 groups. After a group is nearly
+  cleared, a 1.2s break starts the next one with a "موج N از M" announcement;
+  the level cannot complete while `blocksNotYetSpawned` is non-zero.
+- Boss levels remain one wave. The HUD label shows `موج 1/2 · 0/8` on ordinary
+  stages and the ordinary counter on single-wave levels.
+- Wave pacing is tested: normal stage splits, boss is one wave, level 31 is
+  three waves, and clearing group 1 actually starts group 2 while the run is
+  still Playing. 108/108 tests pass. Release APK rebuilt.

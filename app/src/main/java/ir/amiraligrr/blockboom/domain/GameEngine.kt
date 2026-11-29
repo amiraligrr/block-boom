@@ -892,6 +892,20 @@ class GameEngine(
 
     private var blocksToSpawn = 0
     private var nextSpawnIn = 0.8f
+
+    // ── Wave pacing (Stage / Infinity) ─────────────────────────────────────
+    // A level is delivered in 2–3 groups instead of one continuous queue. The
+    // short break when a group is nearly cleared gives the board a rhythm and
+    // makes the next arrival something the player can read, rather than a
+    // conveyor belt. Boss levels have exactly one wave.
+    var waveIndex by mutableIntStateOf(1)
+        private set
+    var wavesTotal by mutableIntStateOf(1)
+        private set
+    private var waveSize = 0
+    private var blocksNotYetSpawned = 0
+    private var waveBreak = 0f
+    private var waveBreakStarted = false
     private var spawnInterval = 1f
     private var spawnTicking = false
 
@@ -1137,7 +1151,26 @@ class GameEngine(
         // and the board is genuinely empty. The progress bar reads 0/1 → 1/1
         // rather than 3/14, because on this level there is exactly one thing to
         // destroy and the bar has to say so.
-        blocksToSpawn = if (cfg.isMotherLevel) 0 else cfg.blockCount
+        if (cfg.isMotherLevel) {
+            wavesTotal = 1
+            waveIndex = 1
+            waveSize = 0
+            blocksNotYetSpawned = 0
+            blocksToSpawn = 0
+        } else {
+            wavesTotal = when {
+                cfg.blockCount >= 12 -> 3
+                cfg.blockCount >= 6 -> 2
+                else -> 1
+            }
+            waveSize = ceil(cfg.blockCount.toFloat() / wavesTotal).toInt()
+            waveIndex = 1
+            blocksNotYetSpawned = cfg.blockCount
+            blocksToSpawn = min(waveSize, blocksNotYetSpawned)
+            blocksNotYetSpawned -= blocksToSpawn
+        }
+        waveBreak = 0f
+        waveBreakStarted = false
         totalBlocksInLevel = if (cfg.isMotherLevel) 1 else cfg.blockCount
         blocksDestroyed = 0
         shotsFired = 0
@@ -1883,8 +1916,48 @@ private fun randomBlockShape(): BlockShape {
      */
     private fun maxBlocksAlive(lvl: Int): Int = (7 + lvl / 30).coerceAtMost(14)
 
+    /**
+     * Holds the next group until the board thins out, then starts it with a
+     * short, readable break. This is what turns a continuous spawner into
+     * waves without ever leaving the level unable to finish.
+     */
+    private fun updateWaveBreak(dt: Float) {
+        if (blocksNotYetSpawned <= 0) return
+        if (!waveBreakStarted) {
+            waveBreakStarted = true
+            waveBreak = 1.2f
+            spawnTicking = false
+        }
+        // Wait for the current group to be nearly gone. Waiting for literally
+        // zero would stall on the last homing block; waiting for <= 1 ordinary
+        // body means the break reads as "between groups", not "stuck".
+        if (blocks.count { !it.isSatellite } > 1) return
+        waveBreak -= dt
+        if (waveBreak > 0f) return
+
+        val next = min(waveSize, blocksNotYetSpawned)
+        blocksToSpawn = next
+        blocksNotYetSpawned -= next
+        waveIndex++
+        waveBreakStarted = false
+        spawnTicking = true
+        nextSpawnIn = 0.35f
+        onSound?.invoke(SoundEvent.POWER_UP_SPAWN)
+        pushPopup {
+            x = fieldWidth * 0.5f
+            y = fieldHeight * 0.30f
+            text = "موج $waveIndex از $wavesTotal"
+            color = NeonCyan
+            life = 1.0f
+            big = true
+        }
+    }
+
     private fun updateSpawning(dt: Float) {
-        if (blocksToSpawn <= 0) return
+        if (blocksToSpawn <= 0) {
+            updateWaveBreak(dt)
+            return
+        }
 
         // A floor threat owns the player's attention. Adding a fresh block
         // while one is telegraphing a charge is how a dodge that looked
@@ -3976,7 +4049,8 @@ private fun spawnPowerUpDrop(bonus: BonusBlock) {
         // itself in the one frame between [startLevel] and her spawn.
         if (motherPendingSpawn) return
 
-        if (blocksToSpawn == 0 && blocks.isEmpty() && !spawnTicking) {
+        if (blocksToSpawn == 0 && blocks.isEmpty() && !spawnTicking &&
+            blocksNotYetSpawned == 0) {
             // Flip the status *first*. The old order saved the level and played
             // sounds before setting the status, so if anything in between threw
             // the status stayed Playing and this ran again on every frame,

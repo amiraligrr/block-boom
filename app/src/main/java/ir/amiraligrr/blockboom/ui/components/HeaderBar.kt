@@ -281,6 +281,8 @@ fun LevelProgressBar(
     total: Int,
     level: Int? = null,
     recordMode: Boolean = false,
+    wave: Int? = null,
+    waves: Int? = null,
     modifier: Modifier = Modifier
 ) {
     val c = joyThemeColors()
@@ -387,6 +389,8 @@ fun LevelProgressBar(
                 Text(
                     text = if (recordMode && level != null) {
                         "موج $level · $destroyed / $total"
+                    } else if (wave != null && waves != null && waves > 1) {
+                        "موج $wave/$waves · $destroyed/$total"
                     } else {
                         stringResource(R.string.blocks_progress, destroyed, total)
                     },
