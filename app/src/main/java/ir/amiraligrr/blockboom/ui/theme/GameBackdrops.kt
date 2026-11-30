@@ -153,7 +153,7 @@ object GameBackdrops {
             orbGlow = Color(0xFFFFB27A),
             farTerrain = Color(0xFFFFCBA8),
             midTerrain = Color(0xFFFFAE86),
-            nearTerrain = Color(0xF0906E),
+            nearTerrain = Color(0xFFF0906E),
             cloud = Color.White,
             cloudAlpha = 0.8f,
             starDensity = 0f,
