@@ -258,3 +258,11 @@
 - The level-complete card shows a dedicated "جایزهٔ باس" chip with the crown
   vector and the amount.
 - The reward curve has a unit test; 109/109 tests pass. Release APK rebuilt.
+
+## 2026-12-01 — remove the ضربه button
+
+- The owner asked for the side "ضربه" button to be removed. The whole
+  shockwave ability was retired (HUD button, engine cooldown/damage/lift,
+  canvas ring and its tests). Active control is now the upward-drag power
+  shot only.
+- Release notes updated; 106/106 tests pass.
