@@ -266,3 +266,22 @@
   canvas ring and its tests). Active control is now the upward-drag power
   shot only.
 - Release notes updated; 106/106 tests pass.
+
+## 2026-12-02 — production deploy + news migration
+
+- Backed up the live API/admin PHP files to `/tmp/opencode/bb-live-backup-*`
+  (20 files) before changing anything.
+- Ran `tools/deploy.sh all` with FTP; live `config.php` was protected by the
+  script and not overwritten. Changed endpoints included `news.php`,
+  `referral.php`, `submit_score.php`, `tickets.php`, `admin/db.php`,
+  `admin/news.php`, `admin/layout.php`, `admin/monitor.php` and
+  `admin/verify_purchase.php`.
+- Executed the additive news migration through a one-time, token-protected
+  runner that was deleted immediately afterwards. The `news` table exists and
+  one welcome item is stored as a draft.
+- Live checks: `health.php` 200, `news.php` 200 with an empty published list,
+  `news.php?id=1` 404 for the draft, `admin/news.php` 200 after login and the
+  draft is visible, and the submit-score plausibility response is 400 for an
+  impossible score. The deploy script's own endpoint check passed.
+- No data was deleted; the only database change was the additive news table
+  plus the draft seed.
