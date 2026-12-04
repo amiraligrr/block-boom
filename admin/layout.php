@@ -25,6 +25,7 @@ const ADMIN_NAV = [
     'tickets'     => ['tickets.php',    'fas fa-life-ring',     'تیکت‌ها'],
     'notifications' => ['notifications.php', 'fas fa-bell',      'اعلان‌ها'],
     'news'        => ['news.php',        'fas fa-newspaper',   'اخبار'],
+    'stores'      => ['stores.php',      'fas fa-store',       'لینک استورها'],
     // Named integrity.php, not anticheat.php: the API's root .htaccess blocks
     // any file whose basename is "anticheat.php" (it's a library there), and
     // <FilesMatch> matches the basename at every directory depth — so the

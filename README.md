@@ -2,22 +2,22 @@
 
 A fair, medium-difficulty block-breaker for Android, with a fully playable web/PWA version and a small PHP backend for accounts, leaderboards, tickets and notifications.
 
-**Current public version:** `1.1.0` (`versionCode 22`)
+**Current public version:** `1.2.0` (`versionCode 25`)
 
 - Landing / APK: <https://blockboomapi.amiraligrr.ir/>
 - Play in the browser: <https://blockboomapi.amiraligrr.ir/play/>
 - Made by **Amiraligrr, for everyone, everywhere.**
 
-## What is in 1.1
+## What is in 1.2
 
-- Rebalanced difficulty: medium, fair, and survivable with a few mistakes.
-- Boss fight every 10 levels, with a visible progress preview.
-- Lucky blocks and power-ups: nuke, shield, freeze, double damage, rapid fire, ghost and magnet.
-- Light/dark theme selection and a clearer, higher-contrast UI.
+- Rebuilt one-screen Home with **Classic** and **Infinity** modes, a ball hero with skins and rolling wheels.
+- Waves, a dedicated boss health bar and an enrage phase; bosses pay a completion bonus.
+- Aimable power shot (4× damage, +2 pierce), plus freeze, double damage, rapid fire, coin rush, ghost, shield and nuke.
+- Light/dark theme, full RTL Persian UI, daily gift, achievements and milestone chests.
 - Live leaderboard, account sync, daily snapshots and progress restore after reinstalling.
-- In-game support tickets and player notifications.
+- Admin-managed news, in-game support tickets and player notifications.
+- Admin-managed store install links shown at the top of the landing page.
 - Web/PWA build that runs the same game in a browser and works offline after the first load.
-- Admin panel for players, versions, ads, tickets, notifications, integrity checks and leaderboard moderation.
 - Server-side run tokens and score validation instead of shipping a signing secret in the APK.
 
 ## Repository layout
@@ -59,7 +59,7 @@ npm run build
 
 `next.config.mjs` uses `output: 'export'`, so the static site is written to
 `web-next/out/`. Serve that directory at the web root, and put the built APK at
-`download/BlockBoom-1.1.0.apk` if you want the landing download button to work.
+`download/BlockBoom-1.2.0.apk` if you want the landing download button to work.
 
 ## Set up the API
 

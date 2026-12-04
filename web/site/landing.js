@@ -11,7 +11,7 @@
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const API = "";
   const APK_URL = `${location.origin}/download/BlockBoom-1.2.0.apk`;
-  const APK_SHA = "ff80727e7db20395f6d393bfa97e972282563031a99a64f70a9a07b031d710d8";
+  const APK_SHA = "c66943b1713ba592d74ab6afa1a80a62710306b35c92e7753e17190c470a619c";
 
   const state = {
     lang: localStorage.getItem("bb-lang") === "en" ? "en" : "fa",
@@ -879,6 +879,44 @@
     }
   }
 
+  /* ── Store install links ───────────────────────────────────────────────── */
+
+  async function loadStores() {
+    const bar = $("#store-bar");
+    const links = $("#store-bar-links");
+    if (!bar || !links) return;
+    try {
+      const res = await fetch(`${API}/store_links.php`, {
+        headers: { Accept: "application/json" },
+        cache: "no-store",
+      });
+      if (!res.ok) throw new Error("no stores");
+      const data = await res.json();
+      const stores = Array.isArray(data?.stores) ? data.stores : [];
+      const usable = stores.filter((s) => s && s.url);
+      if (!usable.length) return;
+      links.replaceChildren();
+      for (const store of usable) {
+        const a = document.createElement("a");
+        a.className =
+          "store-chip" +
+          (store.slug === "bazaar" ? " store-bazaar" : store.slug !== "myket" ? " store-other" : "");
+        a.href = store.url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.insertAdjacentHTML(
+          "afterbegin",
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>'
+        );
+        a.appendChild(document.createTextNode(store.label || store.slug));
+        links.appendChild(a);
+      }
+      bar.hidden = false;
+    } catch {
+      // Keep the bar hidden when the API or the table is unavailable.
+    }
+  }
+
   /* ── Wire up ───────────────────────────────────────────────────────────── */
 
   applyTheme(state.theme);
@@ -905,6 +943,7 @@
     toast(state.lang === "fa" ? "دانلود نسخه ۱.۲.۰ شروع شد" : "Version 1.2.0 download started");
   });
 
+  loadStores();
   loadHealth();
   loadLeaderboard();
 

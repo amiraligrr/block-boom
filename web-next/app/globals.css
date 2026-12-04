@@ -1760,3 +1760,51 @@ html[dir="ltr"] .footer-bottom { direction: ltr; }
   }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* ── Store install bar ─────────────────────────────────────────────────── */
+.store-bar {
+  position: relative;
+  z-index: 60;
+  background: linear-gradient(90deg, rgba(5, 38, 28, .96), rgba(10, 20, 38, .96));
+  border-bottom: 1px solid rgba(126, 255, 190, .16);
+}
+.store-bar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 8px 18px;
+  flex-wrap: wrap;
+}
+.store-bar-label {
+  color: #d9fff0;
+  font-size: 13px;
+  font-weight: 800;
+}
+.store-bar-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.store-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #f7c948;
+  color: #241800;
+  font-size: 12px;
+  font-weight: 900;
+  text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, .45);
+  transition: transform .16s ease, filter .16s ease;
+}
+.store-chip:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.store-chip svg { width: 15px; height: 15px; }
+.store-chip.store-bazaar { background: #7de3b0; }
+.store-chip.store-other { background: #ffffff; color: #102018; }
+[hidden] { display: none !important; }

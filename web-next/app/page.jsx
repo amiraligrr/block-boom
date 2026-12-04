@@ -10,6 +10,12 @@ export default function Home() {
 
   return (
     <>
+<div className="store-bar" id="store-bar" hidden>
+  <div className="container store-bar-inner">
+    <span className="store-bar-label" id="store-bar-label">بلاک بوم را نصب کن</span>
+    <div className="store-bar-links" id="store-bar-links" aria-label="لینک نصب از استورها"></div>
+  </div>
+</div>
 <a className="skip-link" href="#main">پرش به محتوا</a>
 
 <canvas id="hero-canvas" aria-hidden="true"></canvas>
@@ -254,7 +260,7 @@ export default function Home() {
             <div><h3 data-en="Android APK">نسخه اندروید (APK)</h3><p data-en="The original build — leaderboard, daily missions, shop and saved progress.">نسخه اصلی — لیدربورد، ماموریت روزانه، فروشگاه و ذخیره پیشرفت.</p></div>
           </div>
           <ul className="way-list">
-            <li data-en="Direct download, version 1.2.0 (code 24)">دانلود مستقیم، نسخه ۱.۲.۰ (کد ۲۴)</li>
+            <li data-en="Direct download, version 1.2.0 (code 25)">دانلود مستقیم، نسخه ۱.۲.۰ (کد ۲۵)</li>
             <li data-en="Works on Android 7 and newer">روی اندروید ۷ به بالا اجرا می‌شه</li>
             <li data-en="13 MB — no store needed">۱۳ مگابایت — بدون نیاز به استور</li>
           </ul>
@@ -333,7 +339,7 @@ export default function Home() {
             <button className="btn btn-ghost btn-lg" id="copy-link" type="button" data-en="Copy download link">کپی لینک دانلود</button>
           </div>
           <div className="download-meta">
-            <span><b data-en="Version">نسخه</b> 1.2.0 (24)</span>
+            <span><b data-en="Version">نسخه</b> 1.2.0 (25)</span>
             <span><b data-en="Size">حجم</b> 13 MB</span>
             <span><b data-en="Requires">نیاز</b> Android 7+</span>
           </div>
@@ -347,7 +353,7 @@ export default function Home() {
           </details>
           <div className="checksum">
             <span>SHA-256</span>
-<code id="sha-text">ff80727e7db20395f6d393bfa97e972282563031a99a64f70a9a07b031d710d8</code>
+<code id="sha-text">c66943b1713ba592d74ab6afa1a80a62710306b35c92e7753e17190c470a619c</code>
             <button id="copy-sha" type="button" aria-label="کپی هش">کپی</button>
           </div>
         </div>
@@ -383,7 +389,7 @@ export default function Home() {
         </details>
         <details className="faq-item reveal">
           <summary><span data-en="How do I install the Android version?">نسخه اندروید رو چطور نصب کنم؟</span><i></i></summary>
-          <p data-en="Download the APK from this page, open it on your phone, allow installs from the browser/file manager if prompted, and install. It is version 1.2.0 (code 24), the new public version with the Tapsell ad SDK and final release polish.">APK رو از همین صفحه دانلود کن، روی گوشی بازش کن، اگه لازم شد اجازه نصب از مرورگر/فایل‌منیجر رو بده و نصب کن. نسخه ۱.۲.۰ (کد ۲۴) نسخهٔ جدیه — سرویس تبلیغاتی تپسل و پالایش نهایی.</p>
+          <p data-en="Download the APK from this page, open it on your phone, allow installs from the browser/file manager if prompted, and install. It is version 1.2.0 (code 25), the new public version with the Tapsell ad SDK and final release polish.">APK رو از همین صفحه دانلود کن، روی گوشی بازش کن، اگه لازم شد اجازه نصب از مرورگر/فایل‌منیجر رو بده و نصب کن. نسخه ۱.۲.۰ (کد ۲۵) نسخهٔ جدیه — سرویس تبلیغاتی تپسل و پالایش نهایی.</p>
         </details>
         <details className="faq-item reveal">
           <summary><span data-en="Does it work offline?">آفلاین هم کار می‌کنه؟</span><i></i></summary>
@@ -436,7 +442,7 @@ export default function Home() {
     <div className="footer-col">
       <h4 data-en="Status">وضعیت</h4>
       <span className="status-line"><span className="live-dot"></span><span id="server-status" data-en="Server online">سرور آنلاین</span></span>
-      <span className="status-line muted">v1.2.0 · code 24</span>
+      <span className="status-line muted">v1.2.0 · code 25</span>
       <span className="status-line muted">PWA · offline ready</span>
     </div>
   </div>

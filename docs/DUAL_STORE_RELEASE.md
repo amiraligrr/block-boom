@@ -28,9 +28,9 @@ amounts, prices, and product display facts.
 | bazaar | `ir.amiraligrr.blockboom.bazaar` | Separate install; safe to publish independently. |
 
 `versionCode` is `25` and `versionName` is `1.2.0` for both. The live server
-currently has the version-24 row; a version-25 row must be registered before
-either store build is uploaded. `app_config.php` allows a newer client by
-default, so local testing is not gated by the missing row.
+now has the version-25 row published and marked latest (2026-12-04).
+`app_config.php` still allows a newer client by default, but the row must stay
+enabled so the version gate never blocks the release build.
 
 ## Product catalog
 
