@@ -14,7 +14,7 @@ export function initLanding() {
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const API = "";
   const APK_URL = `${location.origin}/download/BlockBoom-1.2.0.apk`;
-  const APK_SHA = "c66943b1713ba592d74ab6afa1a80a62710306b35c92e7753e17190c470a619c";
+  const APK_SHA = "77b10fec0d1f20ad580f2bb5385aeec1be23a75bae27f8658391bff4f27f9112";
 
   const state = {
     lang: localStorage.getItem("bb-lang") === "en" ? "en" : "fa",
@@ -22,6 +22,7 @@ export function initLanding() {
     leaderboard: null,
     leaderboardError: false,
     lastBoardAt: 0,
+    stores: [],
   };
 
   const copy = {
@@ -128,6 +129,7 @@ export function initLanding() {
 
     if (state.leaderboard) renderBoard(state.leaderboard);
     else if (state.leaderboardError) renderBoardError();
+    renderStores();
   }
 
   /* ── Toast ─────────────────────────────────────────────────────────────── */
@@ -866,6 +868,87 @@ export function initLanding() {
 
   /* ── Server status ─────────────────────────────────────────────────────── */
 
+  /* ── Store install bar ───────────────────────────────────────────────── */
+
+  const STORE_NAMES = {
+    myket: { fa: "مایکت", en: "Myket" },
+    bazaar: { fa: "بازار", en: "Bazaar" },
+  };
+
+  function safeStoreUrl(raw) {
+    try {
+      const u = new URL(String(raw), location.origin);
+      return u.protocol === "https:" || u.protocol === "http:" ? u.href : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function makeStoreChip(store) {
+    const a = document.createElement("a");
+    a.className = `store-chip store-${String(store.slug || "other").replace(/[^a-z0-9_-]/gi, "")}`;
+    a.href = store.href;
+    a.target = "_blank";
+    a.rel = "noopener";
+    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    icon.setAttribute("viewBox", "0 0 24 24");
+    icon.setAttribute("fill", "none");
+    icon.setAttribute("stroke", "currentColor");
+    icon.setAttribute("stroke-width", "2");
+    icon.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2");
+    icon.appendChild(path);
+    const name = STORE_NAMES[store.slug]?.[state.lang] || store.label || store.slug;
+    const text = document.createElement("span");
+    text.textContent = state.lang === "en" ? `Get it on ${name}` : `نصب از ${name}`;
+    a.append(icon, text);
+    return a;
+  }
+
+  function renderStores() {
+    const bar = $("#store-bar");
+    const list = $("#store-bar-links");
+    const label = $("#store-bar-label");
+    const hero = $("#hero-store-links");
+    const download = $("#download-store-links");
+    if (!bar || !list) return;
+    const stores = (state.stores || []).map((s) => ({ ...s, href: safeStoreUrl(s.url) })).filter((s) => s.href);
+    list.replaceChildren();
+    if (hero) hero.replaceChildren();
+    if (download) download.replaceChildren();
+    if (!stores.length) {
+      bar.hidden = true;
+      if (hero) hero.hidden = true;
+      if (download) download.hidden = true;
+      return;
+    }
+    bar.hidden = false;
+    if (label) label.textContent = state.lang === "en" ? "Install Block Boom" : "بلاک بوم را نصب کن";
+    for (const store of stores) {
+      list.appendChild(makeStoreChip(store));
+      if (hero) hero.appendChild(makeStoreChip(store));
+      if (download) download.appendChild(makeStoreChip(store));
+    }
+    if (hero) hero.hidden = false;
+    if (download) download.hidden = false;
+  }
+
+  async function loadStores() {
+    try {
+      const res = await fetch(`${API}/store_links.php`, {
+        headers: { Accept: "application/json" },
+        cache: "no-store",
+      });
+      if (!res.ok) throw new Error("store links unavailable");
+      const data = await res.json();
+      state.stores = Array.isArray(data?.stores) ? data.stores : [];
+    } catch {
+      state.stores = [];
+    }
+    renderStores();
+  }
+
   async function loadHealth() {
     const el = $("#server-status");
     if (!el) return;
@@ -879,44 +962,6 @@ export function initLanding() {
     } catch {
       el.dataset.online = "0";
       el.textContent = copy[state.lang].serverOffline;
-    }
-  }
-
-  /* ── Store install links ───────────────────────────────────────────────── */
-
-  async function loadStores() {
-    const bar = $("#store-bar");
-    const links = $("#store-bar-links");
-    if (!bar || !links) return;
-    try {
-      const res = await fetch(`${API}/store_links.php`, {
-        headers: { Accept: "application/json" },
-        cache: "no-store",
-      });
-      if (!res.ok) throw new Error("no stores");
-      const data = await res.json();
-      const stores = Array.isArray(data?.stores) ? data.stores : [];
-      const usable = stores.filter((s) => s && s.url);
-      if (!usable.length) return;
-      links.replaceChildren();
-      for (const store of usable) {
-        const a = document.createElement("a");
-        a.className =
-          "store-chip" +
-          (store.slug === "bazaar" ? " store-bazaar" : store.slug !== "myket" ? " store-other" : "");
-        a.href = store.url;
-        a.target = "_blank";
-        a.rel = "noopener";
-        a.insertAdjacentHTML(
-          "afterbegin",
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>'
-        );
-        a.appendChild(document.createTextNode(store.label || store.slug));
-        links.appendChild(a);
-      }
-      bar.hidden = false;
-    } catch {
-      // Keep the bar hidden when the API or the table is unavailable.
     }
   }
 
@@ -960,5 +1005,5 @@ export function initLanding() {
   });
 
   // Expose a tiny debug hook for automated checks.
-  window.__blockBoom = { state, loadLeaderboard, renderBoard };
+  window.__blockBoom = { state, loadLeaderboard, renderBoard, loadStores };
 }

@@ -285,3 +285,22 @@
   impossible score. The deploy script's own endpoint check passed.
 - No data was deleted; the only database change was the additive news table
   plus the draft seed.
+
+## 2026-12-08 — store rollout, update gate and notifications
+
+- Public Myket still served 1.1.0/code 22 while the gate allowed 23+; testers
+  correctly saw the update prompt but had no new store build. Versions 21 and
+  22 were re-enabled temporarily (`min_version` 21); code 25 remains latest.
+  Disable them again once 1.2 is live in both stores.
+- v25 `store_url` now points at the landing page, so the update prompt opens
+  the store buttons instead of a direct APK.
+- The admin panel's live `ADMIN_API_KEY` was empty/different from the API key;
+  alerts returned `Unauthorized`. Aligned the admin live key to the API key
+  (API key unchanged). Auth test now returns 400 "Title and message required"
+  instead of 401.
+- Landing page: added an admin-managed store-link table/API/page and a top
+  install bar. Hero and download CTAs are store-first; direct APK is secondary.
+  Myket and Bazaar are enabled in the panel. Live DOM shows three Myket and
+  three Bazaar buttons. The public Bazaar URL still returns 404 from this
+  network, so it may need to be disabled until the listing is actually live.
+- Deployed the updated API/admin PHP and the rebuilt static site.

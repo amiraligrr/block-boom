@@ -11,7 +11,7 @@
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const API = "";
   const APK_URL = `${location.origin}/download/BlockBoom-1.2.0.apk`;
-  const APK_SHA = "c66943b1713ba592d74ab6afa1a80a62710306b35c92e7753e17190c470a619c";
+  const APK_SHA = "77b10fec0d1f20ad580f2bb5385aeec1be23a75bae27f8658391bff4f27f9112";
 
   const state = {
     lang: localStorage.getItem("bb-lang") === "en" ? "en" : "fa",

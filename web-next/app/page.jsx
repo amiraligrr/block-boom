@@ -76,7 +76,7 @@ export default function Home() {
           <span className="line gradient-text" data-en="Break the record.">رکورد رو بشکن.</span>
         </h1>
 
-        <p className="lede reveal" data-en="A fast, fun arcade game: drag the cannon, shatter numbered blocks, chain combos, fight the Mother every 10 levels. Play right here in your browser — or download the Android build.">
+        <p className="lede reveal" data-en="A fast, fun arcade game: move the ball, shatter numbered blocks, chain combos, fight the Mother every 10 levels. Play right here in your browser — or download the Android build.">
           یک بازی ارکیدِ سریع و سرگرم‌کننده: توپ رو بکش، بلاک‌های عددی رو منفجر کن، کمبو بساز و هر ۱۰ مرحله با «بلاک مادر» بجنگ. همین‌جا توی مرورگر بازی کن یا نسخه اندروید رو دانلود کن.
         </p>
 
@@ -85,10 +85,9 @@ export default function Home() {
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>
             <span data-en="Play in browser">همین حالا بازی کن</span>
           </a>
-          <a className="btn btn-ghost btn-lg" href="/download/BlockBoom-1.2.0.apk" download>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-            <span data-en="Download Android">دانلود اندروید</span>
-            <span className="btn-tag">APK · ۱۳MB</span>
+          <div className="hero-store-links" id="hero-store-links" hidden></div>
+          <a className="btn btn-ghost btn-sm apk-secondary" href="/download/BlockBoom-1.2.0.apk" download>
+            <span data-en="Direct APK (fallback)">دانلود مستقیم APK</span>
           </a>
         </div>
 
@@ -177,7 +176,7 @@ export default function Home() {
         <article className="feature-card reveal">
           <span className="feature-icon i-pink">☠️</span>
           <h3 data-en="Boss every 10 levels">باس هر ۱۰ مرحله</h3>
-          <p data-en="The MOTHER lands, throws satellites, and comes back for more. Her health scales with your cannon, so it is always a fight.">«بلاک مادر» می‌رسه، بچه می‌سازه و برمی‌گرده. جانش با توپ تو تنظیم می‌شه، پس همیشه یه مبارزه واقعیه.</p>
+          <p data-en="The MOTHER lands, throws satellites, and comes back for more. Her health scales with your ball, so it is always a fight.">«بلاک مادر» می‌رسه، بچه می‌سازه و برمی‌گرده. جانش با توپ تو تنظیم می‌شه، پس همیشه یه مبارزه واقعیه.</p>
           <span className="feature-glow"></span>
         </article>
         <article className="feature-card reveal">
@@ -221,8 +220,8 @@ export default function Home() {
             <div className="drag-track"><span className="drag-finger">☝️</span><span className="drag-cannon"></span></div>
             <span className="step-num">۱</span>
           </div>
-          <h3 data-en="Drag the cannon">توپ رو بکش</h3>
-          <p data-en="Move your finger across the screen. The cannon follows and fires automatically — no aim button.">انگشتت رو روی صفحه بکش. توپ دنبالش میاد و خودش شلیک می‌کنه — دکمه شلیک لازم نیست.</p>
+          <h3 data-en="Move the ball">توپ رو بکش</h3>
+          <p data-en="Move your finger across the screen. The ball follows and fires automatically — no aim button.">انگشتت رو روی صفحه بکش. توپ دنبالش میاد و خودش شلیک می‌کنه — دکمه شلیک لازم نیست.</p>
         </article>
         <article className="how-card reveal">
           <div className="how-visual">
@@ -238,7 +237,7 @@ export default function Home() {
             <span className="step-num">۳</span>
           </div>
           <h3 data-en="Stay alive">زنده بمون</h3>
-          <p data-en="A block touching the cannon costs a heart and replays the stage. You start with 25 hearts — use them wisely.">اگه بلاکی به توپ برسه، یک قلب می‌دی و همون مرحله دوباره شروع می‌شه. با ۲۵ قلب شروع می‌کنی — عاقلانه خرجشون کن.</p>
+          <p data-en="A block touching your ball costs a heart and replays the stage. You start with 25 hearts — use them wisely.">اگه بلاکی به توپ برسه، یک قلب می‌دی و همون مرحله دوباره شروع می‌شه. با ۲۵ قلب شروع می‌کنی — عاقلانه خرجشون کن.</p>
         </article>
       </div>
     </div>
@@ -332,9 +331,9 @@ export default function Home() {
           <h2 data-en="Take Block Boom with you.">بلاک بوم رو با خودت ببر.</h2>
           <p data-en="The complete Android experience: the same medium-difficulty balance, boss fights, upgrades, daily missions and the global leaderboard.">تجربه کامل اندروید: همون تعادل سختی متوسط، باس‌فایت‌ها، ارتقاها، ماموریت روزانه و لیدربورد جهانی.</p>
           <div className="download-actions">
-            <a className="btn btn-primary btn-lg" href="/download/BlockBoom-1.2.0.apk" download id="apk-download">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-              <span data-en="Download APK — 13 MB">دانلود APK — ۱۳ مگابایت</span>
+            <div className="hero-store-links" id="download-store-links" hidden></div>
+            <a className="btn btn-ghost btn-lg" href="/download/BlockBoom-1.2.0.apk" download id="apk-download">
+              <span data-en="Direct APK (fallback)">دانلود مستقیم APK</span>
             </a>
             <button className="btn btn-ghost btn-lg" id="copy-link" type="button" data-en="Copy download link">کپی لینک دانلود</button>
           </div>
@@ -381,7 +380,7 @@ export default function Home() {
       <div className="faq-list">
         <details className="faq-item reveal">
           <summary><span data-en="Is the web version the same game as Android?">آیا نسخه وب همون بازی اندرویده؟</span><i></i></summary>
-          <p data-en="Yes — the same core loop: drag the cannon, numbered blocks, 72-block stages, the Mother every 10 levels, six upgrades, power-ups, combos and the same medium-difficulty balance. The web build runs fully in your browser and installs as a PWA.">بله — همون حلقه اصلی: کشیدن توپ، بلاک‌های عددی، مراحل ۷۲ بلاکی، بلاک مادر هر ۱۰ مرحله، شش ارتقا، پاورآپ‌ها، کمبو و همون تعادل سختی متوسط. نسخه وب کاملاً توی مرورگر اجرا می‌شه و به‌صورت PWA نصب می‌شه.</p>
+          <p data-en="Yes — the same core loop: move the ball, numbered blocks, 72-block stages, the Mother every 10 levels, six upgrades, power-ups, combos and the same medium-difficulty balance. The web build runs fully in your browser and installs as a PWA.">بله — همون حلقه اصلی: کشیدن توپ، بلاک‌های عددی، مراحل ۷۲ بلاکی، بلاک مادر هر ۱۰ مرحله، شش ارتقا، پاورآپ‌ها، کمبو و همون تعادل سختی متوسط. نسخه وب کاملاً توی مرورگر اجرا می‌شه و به‌صورت PWA نصب می‌شه.</p>
         </details>
         <details className="faq-item reveal">
           <summary><span data-en="Do I need an account to play online?">برای بازی آنلاین باید ثبت‌نام کنم؟</span><i></i></summary>
@@ -409,7 +408,7 @@ export default function Home() {
       <div className="final-glow" aria-hidden="true"></div>
       <span className="kicker" data-en="READY?">آماده‌ای؟</span>
       <h2 data-en="Ready for the next run?">آماده‌ی مرحله بعدی؟</h2>
-      <p data-en="Version 1.2, Tapsell-powered and ready. Pick your cannon and go.">نسخه ۱.۲، با تپسل و آماده. توپت رو بردار و برو.</p>
+      <p data-en="Version 1.2, Tapsell-powered and ready. Pick your ball and go.">نسخه ۱.۲، با تپسل و آماده. توپت رو بردار و برو.</p>
       <div className="cta-row center">
         <a className="btn btn-primary btn-lg" href="/play/"><span data-en="Play now">همین حالا بازی کن</span></a>
         <a className="btn btn-ghost btn-lg" href="/download/BlockBoom-1.2.0.apk" download><span data-en="Download Android">دانلود اندروید</span></a>
