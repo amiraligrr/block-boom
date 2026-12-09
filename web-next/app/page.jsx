@@ -14,6 +14,9 @@ export default function Home() {
   <div className="container store-bar-inner">
     <span className="store-bar-label" id="store-bar-label">بلاک بوم را نصب کن</span>
     <div className="store-bar-links" id="store-bar-links" aria-label="لینک نصب از استورها"></div>
+    <a className="store-chip store-direct" href="/download/BlockBoom-1.2.0.apk" download>
+      نسخهٔ ۲۶ — دانلود مستقیم
+    </a>
   </div>
 </div>
 <a className="skip-link" href="#main">پرش به محتوا</a>

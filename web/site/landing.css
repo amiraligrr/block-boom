@@ -1803,3 +1803,5 @@ html[dir="ltr"] .footer-bottom { direction: ltr; }
 .hero-store-links .store-chip { min-height:48px; padding:10px 18px; border-radius:14px; font-size:14px; }
 .hero-store-links .store-chip svg { width:18px; height:18px; }
 .apk-secondary { opacity:.78; }
+
+.store-chip.store-direct { background:#fff; color:#102018; border-color:rgba(126,255,190,.55); }

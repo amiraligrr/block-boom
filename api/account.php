@@ -46,6 +46,19 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') { jsonResponse(['error' => 'Method no
 
 $data = readJsonBody();
 $action = (string)($data['action'] ?? '');
+$versionCode = (int)($data['version_code'] ?? 0);
+
+// The reset/one-ball build is the only build allowed to write progress.
+// Older clients are already blocked by app_config, but BlockBoomApp syncs on
+// startup before the UI gate — without this check an old local level could be
+// pushed straight back over the server reset.
+if ($action === 'sync' && $versionCode < 26) {
+    jsonResponse([
+        'error' => 'Update required',
+        'code' => 'update_required',
+        'message' => 'برای ادامه، نسخهٔ جدید بازی را نصب کن.',
+    ], 426);
+}
 
 /** Upper bounds on everything a client can put in a progress blob. */
 const ACC_MAX_LEVEL = 100000;

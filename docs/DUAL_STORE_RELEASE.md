@@ -27,7 +27,7 @@ amounts, prices, and product display facts.
 | myket | `ir.amiraligrr.blockboom` | Existing published Myket package. Do not change. |
 | bazaar | `ir.amiraligrr.blockboom.bazaar` | Separate install; safe to publish independently. |
 
-`versionCode` is `25` and `versionName` is `1.2.0` for both. The live server
+`versionCode` is `26` and `versionName` is `1.2.0` for both. The live server
 now has the version-25 row published and marked latest (2026-12-04).
 `app_config.php` still allows a newer client by default, but the row must stay
 enabled so the version gate never blocks the release build.

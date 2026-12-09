@@ -95,6 +95,72 @@ class SaveManager(context: Context) {
     private val prefs: SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+    init {
+        // One-time progress wipe shipped with the reset build. Identity,
+        // purchased skins and premium are deliberately preserved; levels,
+        // coins, upgrades, XP, records, stats and missions are not.
+        if (prefs.getInt(KEY_GLOBAL_RESET_EPOCH, 0) < GLOBAL_RESET_EPOCH) {
+            resetProgressForGlobalReset()
+        }
+    }
+
+    /**
+     * Wipes only progression, not the player's identity or purchases.
+     *
+     * The release that introduced the one-ball gameplay needs every existing
+     * install to start at the same place. Calling setters one by one would be
+     * a dozen async preference writes and could race a sync; one edit keeps it
+     * atomic from the app's point of view.
+     */
+    private fun resetProgressForGlobalReset() {
+        prefs.edit()
+            .putInt(KEY_LEVEL, 1)
+            .putLong(KEY_COINS, 0L)
+            .putLong(KEY_TOTAL_SCORE, 0L)
+            .putLong(KEY_XP, 0L)
+            .putInt(KEY_UPGRADE_DAMAGE, 1)
+            .putInt(KEY_UPGRADE_FIRE_RATE, 2)
+            .putInt(KEY_UPGRADE_MULTI_BALL, 1)
+            .putInt(KEY_UPGRADE_PIERCE, 0)
+            .putInt(KEY_UPGRADE_MAGNET, 0)
+            .putInt(KEY_UPGRADE_BULLET_SPEED, 8)
+            .putInt(KEY_RECORD_BEST_LEVEL, 0)
+            .putInt(KEY_RECORD_BEST_SCORE, 0)
+            .putInt(KEY_RECORD_MILESTONE_CLAIMED_THROUGH, -1)
+            .putInt(KEY_MILESTONE_CLAIMED_THROUGH, -1)
+            .putInt(KEY_STAT_RUNS, 0)
+            .putInt(KEY_STAT_LEVELS, 0)
+            .putInt(KEY_STAT_BLOCKS, 0)
+            .putInt(KEY_STAT_SHOTS, 0)
+            .putInt(KEY_STAT_BEST_COMBO, 0)
+            .putLong(KEY_STAT_COINS, 0L)
+            .putInt(KEY_STAT_BEST_RUN, 0)
+            .putInt(KEY_STAT_DEEPEST, 0)
+            .putLong(KEY_STAT_PLAY_SECONDS, 0L)
+            .putString(KEY_UNLOCKED_ACHIEVEMENTS, "")
+            .putLong(KEY_LAST_DAILY_REWARD, 0L)
+            .putInt(KEY_DAILY_STREAK, 0)
+            .putString(KEY_DAILY_DAY, "")
+            .putInt(KEY_DAILY_RUNS, 0)
+            .putInt(KEY_DAILY_LEVELS, 0)
+            .putInt(KEY_DAILY_BLOCKS, 0)
+            .putInt(KEY_DAILY_SHOTS, 0)
+            .putInt(KEY_DAILY_BEST_COMBO, 0)
+            .putLong(KEY_DAILY_PLAY_SECONDS, 0L)
+            .putLong(KEY_DAILY_COINS, 0L)
+            .putLong(KEY_MISSION_DATE, 0L)
+            .putInt(KEY_MISSION_BLOCKS, 0)
+            .putInt(KEY_MISSION_COINS, 0)
+            .putInt(KEY_MISSION_LUCKY, 0)
+            .putBoolean(KEY_MISSION_CLAIMED, false)
+            .putInt(KEY_FREE_UPGRADE_USED, 0)
+            .putLong(KEY_FREE_UPGRADE_DAY, 0L)
+            .putBoolean(KEY_COACH_DONE, false)
+            .putInt(KEY_COACH_SEEN_VERSION, 0)
+            .putInt(KEY_GLOBAL_RESET_EPOCH, GLOBAL_RESET_EPOCH)
+            .apply()
+    }
+
     var currentLevel: Int
         get() = prefs.getInt(KEY_LEVEL, 1)
         set(value) = prefs.edit().putInt(KEY_LEVEL, value).apply()
@@ -1342,6 +1408,13 @@ class SaveManager(context: Context) {
         private const val KEY_RATE_DECLINED = "rate_declined"
         private const val KEY_RATE_LAST_ASKED = "rate_last_asked_at"
         private const val KEY_RATE_WENT_TO_STORE = "rate_went_to_store"
+
+        /**
+         * Bump only when every install must be wiped again. The value is
+         * compared to [KEY_GLOBAL_RESET_EPOCH] once, on construction.
+         */
+        const val GLOBAL_RESET_EPOCH = 1
+        private const val KEY_GLOBAL_RESET_EPOCH = "global_reset_epoch"
 
         const val KEY_LEVEL = "current_level"
         const val KEY_COINS = "coins"

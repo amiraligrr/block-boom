@@ -21,7 +21,7 @@ android {
         // 25 is the next available code after the live 24 build. The server's
         // app_config.php allows a newer client by default, but production still
         // needs a matching app_versions row before this build is uploaded.
-        versionCode = 25
+        versionCode = 26
         versionName = "1.2.0"
 
         vectorDrawables {

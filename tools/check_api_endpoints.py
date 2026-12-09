@@ -248,7 +248,7 @@ def main():
 
         # 2. phone A plays, then syncs its progress up.
         code, text = call("POST", "account.php", {
-            "action": "sync", "device_id": dev_a, "player_name": "SmokeTest",
+            "action": "sync", "device_id": dev_a, "player_name": "SmokeTest", "version_code": 26,
             "level": 7, "total_score": 4321, "coins": 890,
         })
         synced = code == 200
@@ -282,7 +282,7 @@ def main():
         #    A's progress. This is the merge rule, and a last-write-wins bug
         #    would show up here.
         code, text = call("POST", "account.php", {
-            "action": "sync", "device_id": dev_b, "player_name": "SmokeTest",
+            "action": "sync", "device_id": dev_b, "player_name": "SmokeTest", "version_code": 26,
             "level": 1, "total_score": 0, "coins": 0,
         })
         after = {}

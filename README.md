@@ -2,7 +2,7 @@
 
 A fair, medium-difficulty block-breaker for Android, with a fully playable web/PWA version and a small PHP backend for accounts, leaderboards, tickets and notifications.
 
-**Current public version:** `1.2.0` (`versionCode 25`)
+**Current public version:** `1.2.0` (`versionCode 26`)
 
 - Landing / APK: <https://blockboomapi.amiraligrr.ir/>
 - Play in the browser: <https://blockboomapi.amiraligrr.ir/play/>

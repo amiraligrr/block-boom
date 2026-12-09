@@ -84,6 +84,7 @@ class MilestoneRewardTest {
         context.getSharedPreferences("blockboom_prefs", Context.MODE_PRIVATE)
             .edit()
             .putInt("current_level", 12)
+            .putInt("global_reset_epoch", SaveManager.GLOBAL_RESET_EPOCH)
             .commit()
 
         val save = newSave()
